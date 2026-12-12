@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Lumia VIP – ubrania, perfumy i akcesoria</title>
+<title>Lumia VIP</title>
 <meta name="description" content="Lumia VIP: ubrania, perfumy i akcesoria. Zamówienie przez Telegram, wysyłka do paczkomatu albo kurierem.">
 <meta name="theme-color" content="#0c0c0d">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230c0c0d'/%3E%3Cpath d='M20 16v32h24' fill='none' stroke='%23e7c77a' stroke-width='6'/%3E%3Ccircle cx='44' cy='20' r='5' fill='%23e7c77a'/%3E%3C/svg%3E">
@@ -388,7 +388,7 @@ function info(){$('#app').innerHTML=`<div class="page"><h1>Dostawa, płatność 
  <div class="box"><b>Kontakt</b><p>${S.telegram?`Telegram: <a href="https://t.me/${esc(S.telegram)}" target="_blank" rel="noopener">@${esc(S.telegram)}</a>`:''}${S.contact?'<br>'+esc(S.contact):''}</p></div></div>`}
 // ---------- nawigacja ----------
 function setNav(){const h=location.hash||'#/';const k=h.startsWith('#/ulubione')?'ulubione':h.startsWith('#/sledz')?'sledz':h.startsWith('#/szukaj')?'szukaj':$('#cart').classList.contains('on')?'koszyk':'home';$$('[data-nav]').forEach(a=>a.classList.toggle('on',a.dataset.nav===k))}
-function route(){const h=decodeURIComponent(location.hash||'#/');document.title=(S.name||'Lumia VIP')+' – ubrania, perfumy i akcesoria';
+function route(){const h=decodeURIComponent(location.hash||'#/');document.title=S.name||'Lumia VIP';
  if(h==='#/koszyk'){if(!$('#cart').classList.contains('on'))openCart();setNav();return}
  if($('#cart').classList.contains('on'))closeCart();
  if(h.startsWith('#/p/'))product(h.slice(4));else if(h.startsWith('#/ulubione'))favPage();else if(h.startsWith('#/sledz'))track(h.slice(8).replace(/^\//,''));else if(h.startsWith('#/info'))info();else if(h.startsWith('#/szukaj'))home(true);else home(false);
