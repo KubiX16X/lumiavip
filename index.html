@@ -224,7 +224,7 @@ footer a{color:var(--mu)}
 
 <main id="app" class="wrap"></main>
 
-<footer><div class="wrap"><span id="fName">© Lumia VIP</span><span><a href="#/info">Dostawa, płatność i zwroty</a> &nbsp; <a href="#/sledz">Śledź zamówienie</a></span></div></footer>
+<footer><div class="wrap"><span id="fName">© Lumia VIP</span><span><a href="#/info">Dostawa i płatność</a> &nbsp; <a href="#/sledz">Śledź zamówienie</a></span></div></footer>
 
 <nav class="bn" aria-label="Menu">
  <a href="#/" data-nav="home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M4 11l8-7 8 7v9h-5v-6H9v6H4z"/></svg>Sklep</a>
@@ -300,7 +300,7 @@ function product(id){const p=byId(id);if(!loaded){$('#app').innerHTML=gridHtml([
  ${p.description?`<div class="desc">${esc(p.description)}</div>`:''}
  <div class="facts"><div class="fact"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7l9-4 9 4v10l-9 4-9-4z"/><path d="M3 7l9 4 9-4"/></svg><div><b>Dostawa</b><span>${(S.shipping||[]).map(s=>esc(s.name)+' '+zl(s.price)).join(', ')}${S.freeFrom>0?`. Od ${zl(S.freeFrom)} za darmo.`:''}</span></div></div>
  <div class="fact"><svg viewBox="0 0 24 24" fill="currentColor">${TG.replace(/^<svg[^>]*>|<\/svg>$/g,'')}</svg><div><b>Zamówienie przez Telegram</b><span>Po kliknięciu „Zamów” otworzy się czat z gotową wiadomością. ${S.payCod?'Płatność BLIK albo za pobraniem.':'Płatność BLIK na telefon.'}</span></div></div>
- <div class="fact"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg><div><b>14 dni na zwrot</b><span><a href="#/info">Zasady zwrotów</a></span></div></div></div>
+</div>
  </div></div>`;
  const gm=$('#gm');
  $$('[data-gi]').forEach(b=>b.onclick=()=>{gm.scrollTo({left:gm.clientWidth*+b.dataset.gi,behavior:'smooth'})});
@@ -344,7 +344,7 @@ function renderCart(){const b=$('#cartB');$('#cartT').textContent=step==='cart'?
   <div class="sec">Płatność</div>
   ${S.payBlik!==false?`<label class="opt ${CK.pay==='blik'?'on':''}"><input type="radio" name="pay" value="blik" ${CK.pay==='blik'?'checked':''}><div><b>BLIK na telefon</b><small>${esc(S.blikInfo||'')}</small></div></label>`:''}
   ${S.payCod?`<label class="opt ${CK.pay==='cod'?'on':''}"><input type="radio" name="pay" value="cod" ${CK.pay==='cod'?'checked':''}><div><b>Za pobraniem</b><small>Płacisz przy odbiorze paczki</small></div>${S.codFee>0?`<em>+${zl(S.codFee)}</em>`:''}</label>`:''}
-  <label class="chk"><input type="checkbox" id="terms"> <span>Akceptuję <a href="#/info" target="_blank">zasady dostawy i zwrotów</a>. Zamówienie potwierdzimy na Telegramie.</span></label>`;
+  <label class="chk"><input type="checkbox" id="terms"> <span>Akceptuję <a href="#/info" target="_blank">zasady dostawy i płatności</a>. Zamówienie potwierdzimy na Telegramie.</span></label>`;
   $$('input[name=ship]',b).forEach(r=>r.onchange=()=>{CK.ship=r.value;ls.set('lv-ck',CK);renderCart();quote()});
   $$('input[name=pay]',b).forEach(r=>r.onchange=()=>{CK.pay=r.value;ls.set('lv-ck',CK);renderCart();quote()});
   $$('[data-k]',b).forEach(i=>i.oninput=()=>{CK[i.dataset.k]=i.value;i.classList.remove('err');ls.set('lv-ck',CK)});
@@ -396,10 +396,9 @@ function track(nr){const hist=ls.get('lv-orders',[]);const h=hist.find(x=>x.nr==
   catch(e){tr.innerHTML=`<div class="box"><span style="color:var(--bad)">${esc(e.message)}</span></div>`}};
  if(nr&&h)$('#tf').requestSubmit();
 }
-function info(){$('#app').innerHTML=`<div class="page"><h1>Dostawa, płatność i zwroty</h1>${S.about?`<div class="box"><b>O sklepie</b><p style="white-space:pre-line">${esc(S.about)}</p></div>`:''}
+function info(){$('#app').innerHTML=`<div class="page"><h1>Dostawa i płatność</h1>${S.about?`<div class="box"><b>O sklepie</b><p style="white-space:pre-line">${esc(S.about)}</p></div>`:''}
  <div class="box"><b>Dostawa</b><p>${(S.shipping||[]).map(s=>esc(s.name)+': '+zl(s.price)).join('<br>')}${S.freeFrom>0?`<br>Od ${zl(S.freeFrom)} dostawa gratis.`:''}</p></div>
  <div class="box"><b>Płatność</b><p>${S.payBlik!==false?'BLIK na telefon. '+esc(S.blikInfo||''):''}${S.payCod?`<br>Za pobraniem${S.codFee>0?' (dopłata '+zl(S.codFee)+')':''}.`:''}</p></div>
- <div class="box"><b>Zwroty</b><p style="white-space:pre-line">${esc(S.returns||'')}</p></div>
  <div class="box"><b>Kontakt</b><p>${S.telegram?`Telegram: <a href="https://t.me/${esc(S.telegram)}" target="_blank" rel="noopener">@${esc(S.telegram)}</a>`:''}${S.contact?'<br>'+esc(S.contact):''}</p></div></div>`}
 // ---------- nawigacja ----------
 function setNav(){const h=location.hash||'#/';const k=h.startsWith('#/ulubione')?'ulubione':h.startsWith('#/sledz')?'sledz':h.startsWith('#/szukaj')?'szukaj':$('#cart').classList.contains('on')?'koszyk':'home';$$('[data-nav]').forEach(a=>a.classList.toggle('on',a.dataset.nav===k))}

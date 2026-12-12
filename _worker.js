@@ -19,7 +19,6 @@ const DEFAULT_SETTINGS = {
   codFee: 5,
   blikInfo: 'Po potwierdzeniu zamówienia na Telegramie podamy numer telefonu do przelewu BLIK.',
   about: 'Lumia VIP to sklep z ubraniami, perfumami i akcesoriami. Każdy produkt sprawdzamy przed wysyłką.',
-  returns: 'Masz 14 dni na odstąpienie od umowy bez podawania przyczyny. Napisz do nas na Telegramie, podaj numer zamówienia, a prześlemy adres do zwrotu. Pieniądze oddajemy w ciągu 14 dni od otrzymania zwrotu.',
   contact: ''
 };
 
@@ -60,7 +59,7 @@ async function getJSON(env, key, def) {
   return v == null ? structuredClone(def) : v;
 }
 const putJSON = (env, key, v) => env.DB.put(key, JSON.stringify(v));
-async function settings(env) { return { ...DEFAULT_SETTINGS, ...(await getJSON(env, 'settings', {})) }; }
+async function settings(env) { const s = { ...DEFAULT_SETTINGS, ...(await getJSON(env, 'settings', {})) }; delete s.returns; return s; }
 
 function sameText(a, b) {
   const x = new TextEncoder().encode(String(a)), y = new TextEncoder().encode(String(b));
@@ -365,7 +364,7 @@ export default {
             categories: (Array.isArray(b.categories) ? b.categories : String(b.categories || '').split(',')).map(c => clean(c, 30)).filter(Boolean).slice(0, 12),
             shipping: (Array.isArray(b.shipping) ? b.shipping : []).map((x, i) => ({ id: clean(x.id || 's' + i, 20).replace(/[^a-z0-9]/gi, '') || 's' + i, name: clean(x.name, 40), price: money(x.price), needs: x.needs === 'address' ? 'address' : 'locker' })).filter(x => x.name).slice(0, 6),
             freeFrom: money(b.freeFrom), payBlik: b.payBlik !== false, payCod: !!b.payCod, codFee: money(b.codFee),
-            blikInfo: clean(b.blikInfo, 300), about: clean(b.about, 2000), returns: clean(b.returns, 3000), contact: clean(b.contact, 200)
+            blikInfo: clean(b.blikInfo, 300), about: clean(b.about, 2000), contact: clean(b.contact, 200)
           };
           if (!s.categories.length) s.categories = cur.categories;
           if (!s.shipping.length) s.shipping = cur.shipping;
