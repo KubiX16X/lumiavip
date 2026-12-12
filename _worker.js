@@ -34,6 +34,27 @@ const clean = (s, max = 500) => String(s == null ? '' : s).replace(/[\u0000-\u00
 const cleanML = (s, max = 2000) => String(s == null ? '' : s).replace(/\r/g, '').replace(/[\u0000-\u0009\u000b-\u001f]/g, ' ').replace(/#\S*/g, '').replace(/\n{3,}/g, '\n\n').trim().slice(0, max);
 const digits = s => String(s || '').replace(/\D/g, '');
 
+// ---------- stan magazynu ----------
+// p.variants: [{ n: 'M', q: 2 }] (rozmiary) albo puste; p.qty: liczba sztuk bez rozmiarów. q/qty = null: nie liczymy sztuk.
+const toQ = v => (v === null || v === undefined || v === '') ? null : Math.max(0, parseInt(v, 10) || 0);
+function normVars(p) {
+  return (Array.isArray(p.variants) ? p.variants : []).map(v => typeof v === 'string' ? { n: v, q: null } : { n: String(v && v.n || '').trim(), q: toQ(v && v.q) }).filter(v => v.n);
+}
+function avail(p, vn) {
+  const vs = normVars(p);
+  if (vs.length) { const v = vs.find(x => x.n === vn); return v ? (v.q == null ? 999 : v.q) : 0; }
+  if (p.qty == null) return p.stock === 'out' ? 0 : 999;
+  return p.qty;
+}
+function takeStock(products, items, sign) {
+  for (const it of items) {
+    const p = products.find(x => x.id === it.id); if (!p) continue;
+    const vs = normVars(p);
+    if (vs.length) { const v = vs.find(x => x.n === it.variant); if (v && v.q != null) v.q = Math.max(0, v.q - sign * it.qty); p.variants = vs; }
+    else if (p.qty != null) p.qty = Math.max(0, p.qty - sign * it.qty);
+  }
+}
+
 async function getJSON(env, key, def) {
   const v = await env.DB.get(key, 'json');
   return v == null ? structuredClone(def) : v;
@@ -58,14 +79,19 @@ async function isAdmin(request, env) {
 // ---------- koszyk i ceny liczone po stronie serwera ----------
 async function priceCart(env, body) {
   const [products, codes, st] = await Promise.all([getJSON(env, 'products', []), getJSON(env, 'codes', []), settings(env)]);
-  const items = [];
+  const items = [], problems = [];
   let sub = 0;
   for (const it of (Array.isArray(body.items) ? body.items.slice(0, 50) : [])) {
     const p = products.find(x => x.id === it.id && x.visible !== false);
     if (!p) continue;
-    if (p.stock === 'out') continue;
-    const qty = Math.max(1, Math.min(20, parseInt(it.qty, 10) || 1));
-    const variant = p.variants && p.variants.length ? (p.variants.includes(it.variant) ? it.variant : p.variants[0]) : '';
+    const vs = normVars(p);
+    const variant = vs.length ? String(it.variant || '') : '';
+    if (vs.length && !vs.some(v => v.n === variant)) { problems.push(`${p.title}: wybierz rozmiar`); continue; }
+    const av = avail(p, variant);
+    const want = Math.max(1, Math.min(20, parseInt(it.qty, 10) || 1));
+    if (av <= 0) { problems.push(`${p.title}${variant ? ' (' + variant + ')' : ''}: już niedostępne`); continue; }
+    const qty = Math.min(want, av);
+    if (qty < want) problems.push(`${p.title}${variant ? ' (' + variant + ')' : ''}: dostępne tylko ${qty} szt.`);
     const line = money(p.price * qty);
     sub += line;
     items.push({ id: p.id, title: p.title, brand: p.brand || '', variant, qty, price: money(p.price), line });
@@ -86,7 +112,7 @@ async function priceCart(env, body) {
   const pay = body.pay === 'cod' && st.payCod ? 'cod' : 'blik';
   const codFee = pay === 'cod' ? money(st.codFee || 0) : 0;
   const total = money(after + shipCost + codFee);
-  return { items, sub, disc, code, ship, shipCost, free, pay, codFee, total, st };
+  return { items, problems, sub, disc, code, ship, shipCost, free, pay, codFee, total, st };
 }
 
 function telegramText(o, st, url) {
@@ -118,17 +144,18 @@ Na zdjęciu jest jeden produkt. Opisz WYŁĄCZNIE to, co faktycznie widać na zd
 
 Zasady:
 - Marka tylko wtedy, gdy logo albo napis marki jest wyraźnie widoczny.
-- Rozmiar, wymiary, pojemność, skład tylko wtedy, gdy da się je odczytać ze zdjęcia (metka, etykieta, napis, miarka). Jeśli ich nie widać, w ogóle o nich nie pisz.
+- Rozmiar (np. S, M, 42, 32/34), wymiary, pojemność, skład tylko wtedy, gdy da się je odczytać ze zdjęcia (metka, etykieta, napis, miarka). Jeśli ich nie widać, w ogóle o nich nie pisz.
 - Stan: "nowa z metką" / "nowy z metką" tylko gdy metka jest widoczna. Jeśli nie widać metki, pomiń stan.
 - Bez hashtagów (#), bez emoji, bez wykrzykników, bez słów typu "idealny", "must have", "luksusowy".
 
 Zwróć:
 - "tytul": jak tytuł na Vinted, maks. 60 znaków: rodzaj produktu, marka (jeśli widoczna), kolor i jedna cecha, np. "Czapka beanie Nike kremowa prążkowana". Bez wielkich liter w całych słowach.
 - "marka": widoczna marka albo pusty tekst.
+- "rozmiar": konkretny rozmiar odczytany z metki (np. "M", "42") albo pusty tekst. Gdy na metce jest rozmiar uniwersalny, one size albo OS, zwróć pusty tekst.
 - "kategoria": jedna z: KATEGORIE.
-- "opis": najpierw jedno krótkie zdanie, co to jest. Potem w osobnych liniach tylko te cechy, które widać, w formacie "Nazwa: wartość", np. "Kolor: kremowy", "Materiał: dzianina w prążek", "Detale: wyszywane logo z przodu, wywijany brzeg", "Stan: nowa z metką", "Rozmiar: uniwersalny" (tylko jeśli napisany na metce). Linie oddziel znakiem nowej linii.
+- "opis": najpierw jedno krótkie zdanie, co to jest. Potem w osobnych liniach tylko te cechy, które widać, w formacie "Nazwa: wartość", np. "Kolor: kremowy", "Materiał: dzianina w prążek", "Detale: wyszywane logo z przodu, wywijany brzeg", "Stan: nowa z metką", "Rozmiar: M" (tylko gdy konkretny rozmiar jest widoczny na metce; rozmiaru uniwersalnego ani one size nie wpisuj). Linie oddziel znakiem nowej linii.
 
-Odpowiedz wyłącznie obiektem JSON z kluczami tytul, marka, kategoria, opis.`;
+Odpowiedz wyłącznie obiektem JSON z kluczami tytul, marka, kategoria, rozmiar, opis.`;
 
 function parseAI(txt, cats) {
   if (txt && typeof txt === 'object') {
@@ -143,7 +170,7 @@ function parseAI(txt, cats) {
   if (m) { try { o = JSON.parse(m[0]); } catch (e) { try { o = JSON.parse(m[0].replace(/,\s*}/g, '}')); } catch (e2) {} } }
   if (!o) return null;
   const cat = cats.find(c => c.toLowerCase() === String(o.kategoria || '').toLowerCase()) || '';
-  return { title: clean(o.tytul || o.title, 80).replace(/#\S*/g, '').trim(), brand: clean(o.marka || o.brand, 40), category: cat, description: cleanML(o.opis || o.description, 900) };
+  return { title: clean(o.tytul || o.title, 80).replace(/#\S*/g, '').trim(), brand: clean(o.marka || o.brand, 40), size: /^(uniwersaln|one ?size|os$|u$|tu$)/i.test(clean(o.rozmiar || o.size, 20)) ? '' : clean(o.rozmiar || o.size, 20), category: cat, description: cleanML(o.opis || o.description, 900) };
 }
 async function runAI(env, model, input) {
   try { return await env.AI.run(model, input); }
@@ -198,11 +225,12 @@ export default {
       }
       if (p === '/api/quote' && M === 'POST') {
         const q = await priceCart(env, await request.json());
-        return json({ ok: true, sub: q.sub, disc: q.disc, code: q.code, shipCost: q.shipCost, free: q.free, codFee: q.codFee, total: q.total, items: q.items });
+        return json({ ok: true, sub: q.sub, disc: q.disc, code: q.code, shipCost: q.shipCost, free: q.free, codFee: q.codFee, total: q.total, items: q.items, problems: q.problems });
       }
       if (p === '/api/order' && M === 'POST') {
         const b = await request.json();
         const q = await priceCart(env, b);
+        if (q.problems.length) return err('Zmień koszyk: ' + q.problems.join('; ') + '.', 409);
         if (!q.items.length) return err('Koszyk jest pusty albo produkty są już niedostępne.');
         const name = clean(b.name, 80), phone = clean(b.phone, 30);
         if (name.length < 3) return err('Podaj imię i nazwisko.');
@@ -214,6 +242,9 @@ export default {
         if (needs === 'address' && address.length < 8) return err('Podaj pełny adres dostawy.');
         const o = { nr: orderNr(), at: Date.now(), status: 'nowe', items: q.items, sub: q.sub, disc: q.disc, code: q.code, shipId: q.ship.id, shipName: q.ship.name, shipCost: q.shipCost, pay: q.pay, codFee: q.codFee, total: q.total, name, phone, locker, address, tg: clean(b.tg, 40), note: clean(b.note, 300), tracking: '' };
         const orders = await getJSON(env, 'orders', []);
+        const products = await getJSON(env, 'products', []);
+        takeStock(products, o.items, 1); o.stockTaken = true;
+        await putJSON(env, 'products', products);
         orders.unshift(o);
         await putJSON(env, 'orders', orders.slice(0, 1000));
         const base = url.origin + '/';
@@ -262,14 +293,15 @@ export default {
           const b = await request.json();
           const st = await settings(env);
           const products = await getJSON(env, 'products', []);
-          const variants = (Array.isArray(b.variants) ? b.variants : String(b.variants || '').split(',')).map(v => clean(v, 30)).filter(Boolean).slice(0, 20);
+          const seen = new Set();
+          const variants = (b.hasSizes && Array.isArray(b.variants) ? b.variants : []).map(v => ({ n: clean(typeof v === 'string' ? v : v.n, 30), q: toQ(typeof v === 'string' ? 0 : v.q) ?? 0 })).filter(v => v.n && !seen.has(v.n.toLowerCase()) && seen.add(v.n.toLowerCase())).slice(0, 30);
           const prod = {
             id: b.id && products.some(x => x.id === b.id) ? b.id : rid(10),
             title: clean(b.title, 100), brand: clean(b.brand, 40), description: cleanML(b.description, 2000),
             category: st.categories.includes(b.category) ? b.category : (st.categories[0] || ''),
             price: money(b.price), oldPrice: b.oldPrice ? money(b.oldPrice) : 0,
             variants, variantLabel: clean(b.variantLabel || 'Rozmiar', 20),
-            stock: ['in', 'last', 'out'].includes(b.stock) ? b.stock : 'in',
+            qty: variants.length ? null : (toQ(b.qty) ?? 1),
             badge: clean(b.badge, 16), visible: b.visible !== false,
             images: (Array.isArray(b.images) ? b.images : []).map(x => String(x).replace(/[^a-z0-9]/gi, '')).filter(Boolean).slice(0, 10),
             created: 0
@@ -301,11 +333,22 @@ export default {
           const orders = await getJSON(env, 'orders', []);
           const o = orders.find(x => x.nr === b.nr);
           if (!o) return err('Nie ma takiego zamówienia.', 404);
-          if (b.delete) { await putJSON(env, 'orders', orders.filter(x => x.nr !== b.nr)); return json({ ok: true }); }
-          if (['nowe', 'oplacone', 'wyslane', 'dostarczone', 'anulowane'].includes(b.status)) o.status = b.status;
+          const products = await getJSON(env, 'products', []);
+          let stockChanged = false;
+          if (b.delete) {
+            if (o.stockTaken && o.status === 'nowe') { takeStock(products, o.items, -1); stockChanged = true; }
+            if (stockChanged) await putJSON(env, 'products', products);
+            await putJSON(env, 'orders', orders.filter(x => x.nr !== b.nr)); return json({ ok: true, products: stockChanged ? products : undefined });
+          }
+          if (['nowe', 'oplacone', 'wyslane', 'dostarczone', 'anulowane'].includes(b.status)) {
+            if (b.status === 'anulowane' && o.stockTaken) { takeStock(products, o.items, -1); o.stockTaken = false; stockChanged = true; }
+            else if (b.status !== 'anulowane' && o.status === 'anulowane' && !o.stockTaken) { takeStock(products, o.items, 1); o.stockTaken = true; stockChanged = true; }
+            o.status = b.status;
+          }
+          if (stockChanged) await putJSON(env, 'products', products);
           if (b.tracking != null) o.tracking = clean(b.tracking, 60);
           await putJSON(env, 'orders', orders);
-          return json({ ok: true, order: o });
+          return json({ ok: true, order: o, products: stockChanged ? products : undefined });
         }
         if (p === '/api/admin/codes' && M === 'POST') {
           const b = await request.json();

@@ -99,6 +99,10 @@ nav.bn .n:empty{display:none}
 .vars button{min-width:52px;height:44px;padding:0 14px;border-radius:10px;border:1px solid var(--ln);background:var(--s1);font-weight:700}
 .vars button.on{border-color:var(--ac);background:rgba(231,199,122,.12);color:var(--ac2)}
 .vars.err button{border-color:var(--bad)}
+.vars button.na{opacity:.4;text-decoration:line-through;cursor:not-allowed}
+.avl{display:block;margin-top:10px;font-size:13.5px;color:var(--mu);font-weight:700}
+.avl b{color:var(--tx)}
+.sz{color:var(--mu);font-size:12.5px;font-weight:600}
 .qty{display:inline-flex;align-items:center;border:1px solid var(--ln);border-radius:12px;background:var(--s1)}
 .qty button{width:42px;height:44px;border:0;background:none;font-size:20px}
 .qty span{min-width:30px;text-align:center;font-weight:800}
@@ -254,14 +258,21 @@ const byId=id=>P.find(p=>p.id===id);
 const HEART='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/></svg>';
 const TG='<svg viewBox="0 0 24 24" fill="currentColor"><path d="M21.4 3.6 2.9 10.7c-1.3.5-1.2 1.2-.2 1.5l4.7 1.5 1.8 5.6c.2.6.4.8.9.8.4 0 .6-.2.8-.4l2.3-2.2 4.7 3.5c.9.5 1.5.2 1.7-.8l3.1-14.5c.3-1.3-.5-1.9-1.3-1.6zM9 13.4l8.8-5.6c.4-.3.8-.1.5.2l-7.3 6.6-.3 3.3z"/></svg>';
 function badges(){const n=cart.reduce((a,c)=>a+c.qty,0);$$('[data-cn]').forEach(e=>e.textContent=n||'');$$('[data-fn]').forEach(e=>e.textContent=favs.length||'')}
-function saveCart(){cart=cart.filter(c=>byId(c.id));ls.set('lv-cart',cart);badges()}
-function stockTxt(p){return p.stock==='out'?'<span class="st out">Wyprzedane</span>':p.stock==='last'?'<span class="st last">Ostatnia sztuka</span>':''}
+function saveCart(){if(P.length||loaded){cart=cart.filter(c=>byId(c.id));cart.forEach(c=>{const p=byId(c.id),a=avail(p,c.variant);if(a<c.qty)c.qty=Math.max(0,a)});cart=cart.filter(c=>c.qty>0)}ls.set('lv-cart',cart);badges()}
+const vlist=p=>(Array.isArray(p.variants)?p.variants:[]).map(v=>typeof v==='string'?{n:v,q:null}:{n:String(v&&v.n||''),q:v&&v.q!=null?+v.q:null}).filter(v=>v.n);
+function avail(p,vn){const vs=vlist(p);if(vs.length){const v=vs.find(x=>x.n===vn);return v?(v.q==null?999:v.q):0}if(p.qty==null)return p.stock==='out'?0:999;return +p.qty}
+function total(p){const vs=vlist(p);if(vs.length)return vs.reduce((a,v)=>a+(v.q==null?999:v.q),0);return avail(p,'')}
+const isOut=p=>total(p)<=0;
+const inCart=(id,vn)=>cart.filter(c=>c.id===id&&c.variant===(vn||'')).reduce((a,c)=>a+c.qty,0);
+const szt=n=>n+' szt.';
+function stockTxt(p){const t=total(p);return t<=0?'<span class="st out">Wyprzedane</span>':t===1?'<span class="st last">Ostatnia sztuka</span>':''}
+function sizesTxt(p){const vs=vlist(p).filter(v=>v.q==null||v.q>0);return vs.length?`<span class="sz">${esc(p.variantLabel||'Rozmiar')}: ${vs.map(v=>esc(v.n)).join(', ')}</span>`:''}
 function card(p){const f=favs.includes(p.id),sale=p.oldPrice>p.price;
- return`<a class="card" href="#/p/${p.id}"><div class="ph ${p.stock==='out'?'out':''}"><img src="${IMG(p.images[0])}" alt="${esc(p.title)}" loading="lazy">${p.badge?`<span class="bdg">${esc(p.badge)}</span>`:sale?`<span class="bdg sale">−${Math.round((1-p.price/p.oldPrice)*100)}%</span>`:''}<button class="fav ${f?'on':''}" data-fav="${p.id}" aria-label="${f?'Usuń z ulubionych':'Dodaj do ulubionych'}">${HEART}</button></div>${p.brand?`<small>${esc(p.brand)}</small>`:''}<h3>${esc(p.title)}</h3><div class="pr"><b>${zl(p.price)}</b>${sale?`<s>${zl(p.oldPrice)}</s>`:''}</div>${stockTxt(p)}</a>`}
+ return`<a class="card" href="#/p/${p.id}"><div class="ph ${isOut(p)?'out':''}"><img src="${IMG(p.images[0])}" alt="${esc(p.title)}" loading="lazy">${p.badge?`<span class="bdg">${esc(p.badge)}</span>`:sale?`<span class="bdg sale">−${Math.round((1-p.price/p.oldPrice)*100)}%</span>`:''}<button class="fav ${f?'on':''}" data-fav="${p.id}" aria-label="${f?'Usuń z ulubionych':'Dodaj do ulubionych'}">${HEART}</button></div>${p.brand?`<small>${esc(p.brand)}</small>`:''}<h3>${esc(p.title)}</h3><div class="pr"><b>${zl(p.price)}</b>${sale?`<s>${zl(p.oldPrice)}</s>`:''}</div>${sizesTxt(p)}${stockTxt(p)}</a>`}
 function list(){let L=P.slice();if(cat!=='Wszystkie')L=L.filter(p=>p.category===cat);
  if(query){const q=query.toLowerCase();L=L.filter(p=>(p.title+' '+p.brand+' '+p.category+' '+p.description).toLowerCase().includes(q))}
  if(sort==='lo')L.sort((a,b)=>a.price-b.price);else if(sort==='hi')L.sort((a,b)=>b.price-a.price);else L.sort((a,b)=>(b.created||0)-(a.created||0));
- L.sort((a,b)=>(a.stock==='out')-(b.stock==='out'));return L}
+ L.sort((a,b)=>isOut(a)-isOut(b));return L}
 function gridHtml(L){if(!loaded)return`<div class="grid">${'<div class="skel"></div>'.repeat(8)}</div>`;
  if(loadErr)return`<div class="empty"><b>Nie udało się wczytać sklepu</b>${esc(loadErr)}</div>`;
  if(!L.length)return`<div class="empty"><b>${P.length?'Nic nie znaleźliśmy':'Wkrótce pierwsze produkty'}</b>${P.length?'Zmień kategorię albo wpisz inną nazwę.':'Zajrzyj do nas niedługo.'}</div>`;
@@ -280,10 +291,10 @@ function favPage(){const L=P.filter(p=>favs.includes(p.id));$('#app').innerHTML=
 let pv=null,pq=1,pimg=0;
 function product(id){const p=byId(id);if(!loaded){$('#app').innerHTML=gridHtml([]);return}
  if(!p){$('#app').innerHTML='<div class="empty"><b>Tego produktu już nie ma</b><a href="#/">Wróć do sklepu</a></div>';return}
- pv=p.variants&&p.variants.length===1?p.variants[0]:null;pq=1;pimg=0;const f=favs.includes(p.id),sale=p.oldPrice>p.price,out=p.stock==='out';
+ const VS=vlist(p),okV=VS.filter(v=>v.q==null||v.q>0);pv=okV.length===1&&VS.length===1?okV[0].n:null;pq=1;pimg=0;const f=favs.includes(p.id),sale=p.oldPrice>p.price,out=isOut(p);
  $('#app').innerHTML=`<a class="back" href="#/">‹ Wróć do sklepu</a><div class="pd"><div class="gal"><div class="gm" id="gm">${p.images.map((i,n)=>`<img src="${IMG(i)}" alt="${esc(p.title)}, zdjęcie ${n+1}" ${n?'loading="lazy"':''}>`).join('')}</div>${p.images.length>1?`<div class="gt">${p.images.map((i,n)=>`<button data-gi="${n}" class="${n?'':'on'}" aria-label="Zdjęcie ${n+1}"><img src="${IMG(i)}" alt=""></button>`).join('')}</div><div class="dots">${p.images.map((i,n)=>`<i class="${n?'':'on'}"></i>`).join('')}</div>`:''}</div>
  <div class="pi">${p.brand?`<small>${esc(p.brand)}</small>`:''}<h1>${esc(p.title)}</h1><div class="pr"><b>${zl(p.price)}</b>${sale?`<s>${zl(p.oldPrice)}</s>`:''}</div>${stockTxt(p)}
- ${p.variants&&p.variants.length?`<span class="lbl">${esc(p.variantLabel||'Rozmiar')}</span><div class="vars" id="vars">${p.variants.map(v=>`<button data-v="${esc(v)}" class="${v===pv?'on':''}">${esc(v)}</button>`).join('')}</div>`:''}
+ ${VS.length?`<span class="lbl">${esc(p.variantLabel||'Rozmiar')}</span><div class="vars" id="vars">${VS.map(v=>{const na=v.q!=null&&v.q<=0;return`<button data-v="${esc(v.n)}" class="${v.n===pv?'on':''} ${na?'na':''}" ${na?'disabled aria-disabled="true" title="Brak w tym rozmiarze"':''}>${esc(v.n)}</button>`}).join('')}</div>`:''}<span class="avl" id="avl"></span>
  <span class="lbl">Ilość</span><div class="qty"><button data-q="-1" aria-label="Mniej">−</button><span id="pq">1</span><button data-q="1" aria-label="Więcej">+</button></div>
  <div class="buy"><button class="btn add" id="add" ${out?'disabled':''}>${out?'Wyprzedane':'Dodaj do koszyka'}</button><button class="btn ghost" id="pfav" aria-label="Ulubione">${HEART.replace('<svg','<svg style="'+(f?'fill:currentColor;color:var(--ac)':'')+'"')}</button><button class="btn ghost" id="share" aria-label="Udostępnij"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.6 13.5 6.8 4M15.4 6.5l-6.8 4"/></svg></button></div>
  ${p.description?`<div class="desc">${esc(p.description)}</div>`:''}
@@ -294,10 +305,14 @@ function product(id){const p=byId(id);if(!loaded){$('#app').innerHTML=gridHtml([
  const gm=$('#gm');
  $$('[data-gi]').forEach(b=>b.onclick=()=>{gm.scrollTo({left:gm.clientWidth*+b.dataset.gi,behavior:'smooth'})});
  gm.addEventListener('scroll',()=>{const i=Math.round(gm.scrollLeft/gm.clientWidth);if(i!==pimg){pimg=i;$$('[data-gi]').forEach((b,n)=>b.classList.toggle('on',n===i));$$('.dots i').forEach((d,n)=>d.classList.toggle('on',n===i))}},{passive:true});
- $$('[data-v]').forEach(b=>b.onclick=()=>{pv=b.dataset.v;$$('[data-v]').forEach(x=>x.classList.toggle('on',x===b));$('#vars').classList.remove('err')});
- $$('[data-q]').forEach(b=>b.onclick=()=>{pq=Math.max(1,Math.min(20,pq+ +b.dataset.q));$('#pq').textContent=pq});
- $('#add').onclick=()=>{if(p.variants&&p.variants.length&&!pv){$('#vars').classList.add('err');toast('Wybierz: '+(p.variantLabel||'rozmiar').toLowerCase());return}
-  const ex=cart.find(c=>c.id===p.id&&c.variant===(pv||''));if(ex)ex.qty=Math.min(20,ex.qty+pq);else cart.push({id:p.id,variant:pv||'',qty:pq});saveCart();openCart()};
+ const left=()=>{if(VS.length&&!pv)return null;return Math.max(0,Math.min(20,avail(p,pv||''))-inCart(p.id,pv))};
+ const showAvl=()=>{const el=$('#avl');if(out){el.textContent='';return}if(VS.length&&!pv){el.textContent='Wybierz '+(p.variantLabel||'rozmiar').toLowerCase()+', żeby zobaczyć dostępność';return}const a=avail(p,pv||'');el.innerHTML=a>=999?'':`Dostępne: <b>${szt(a)}</b>${inCart(p.id,pv)?`, w koszyku ${szt(inCart(p.id,pv))}`:''}`;const l=left();if(l!=null&&pq>Math.max(1,l)){pq=Math.max(1,l);$('#pq').textContent=pq}};
+ showAvl();
+ $$('[data-v]').forEach(b=>b.onclick=()=>{if(b.disabled)return;pv=b.dataset.v;$$('[data-v]').forEach(x=>x.classList.toggle('on',x===b));$('#vars').classList.remove('err');showAvl()});
+ $$('[data-q]').forEach(b=>b.onclick=()=>{const l=left();const mx=l==null?20:Math.max(1,l);pq=Math.max(1,Math.min(mx,pq+ +b.dataset.q));$('#pq').textContent=pq;if(+b.dataset.q>0&&l!=null&&pq>=l)toast(l?'To wszystkie dostępne sztuki':'Wszystkie dostępne sztuki masz już w koszyku')});
+ $('#add').onclick=()=>{if(VS.length&&!pv){$('#vars').classList.add('err');toast('Wybierz: '+(p.variantLabel||'rozmiar').toLowerCase());return}
+  const l=left();if(!l){toast('Wszystkie dostępne sztuki masz już w koszyku');return}const n=Math.min(pq,l);
+  const ex=cart.find(c=>c.id===p.id&&c.variant===(pv||''));if(ex)ex.qty+=n;else cart.push({id:p.id,variant:pv||'',qty:n});saveCart();openCart()};
  $('#pfav').onclick=()=>{toggleFav(p.id);product(id)};
  $('#share').onclick=async()=>{const u=location.href;try{if(navigator.share){await navigator.share({title:p.title,url:u});return}}catch(e){return}try{await navigator.clipboard.writeText(u);toast('Link skopiowany')}catch(e){toast(u)}};
  document.title=p.title+' – '+(S.name||'Lumia VIP');
@@ -314,7 +329,7 @@ function renderCart(){const b=$('#cartB');$('#cartT').textContent=step==='cart'?
  if(step==='cart'){
   if(!cart.length){b.innerHTML='<div class="empty" style="padding:50px 0"><b>Koszyk jest pusty</b>Dodaj coś, co Ci się podoba.</div>';$('#cartF').innerHTML='<button class="btn wide ghost" data-close>Wróć do sklepu</button>';bindClose();return}
   b.innerHTML=cart.map((c,i)=>{const p=byId(c.id);if(!p)return'';return`<div class="ci"><img src="${IMG(p.images[0])}" alt=""><div><b>${esc(p.title)}</b><small>${c.variant?esc((p.variantLabel||'Rozmiar')+': '+c.variant)+', ':''}${zl(p.price)} / szt.</small><br><div class="qty"><button data-cq="${i}" data-d="-1" aria-label="Mniej">−</button><span>${c.qty}</span><button data-cq="${i}" data-d="1" aria-label="Więcej">+</button></div><br><button class="rm" data-rm="${i}">Usuń</button></div><div class="lp">${zl(p.price*c.qty)}</div></div>`}).join('')+`<a class="back" href="#/" data-close style="margin-top:14px">‹ Dodaj coś jeszcze</a>`;
-  $$('[data-cq]',b).forEach(x=>x.onclick=()=>{const c=cart[+x.dataset.cq];c.qty=Math.max(1,Math.min(20,c.qty+ +x.dataset.d));saveCart();renderCart();clearTimeout(qT);qT=setTimeout(quote,250)});
+  $$('[data-cq]',b).forEach(x=>x.onclick=()=>{const c=cart[+x.dataset.cq],p=byId(c.id);const mx=Math.max(1,Math.min(20,avail(p,c.variant)));const nq=Math.max(1,Math.min(mx,c.qty+ +x.dataset.d));if(+x.dataset.d>0&&nq===c.qty)toast('Dostępne tylko '+szt(mx));c.qty=nq;saveCart();renderCart();clearTimeout(qT);qT=setTimeout(quote,250)});
   $$('[data-rm]',b).forEach(x=>x.onclick=()=>{cart.splice(+x.dataset.rm,1);saveCart();renderCart();quote()});
  }
  if(step==='form'){const sh=S.shipping||[];if(!CK.ship||!sh.some(s=>s.id===CK.ship))CK.ship=sh[0]&&sh[0].id;if(CK.pay==='cod'&&!S.payCod)CK.pay='blik';
@@ -369,7 +384,7 @@ async function order(){const b=$('#cartB');let bad=null;const need=(k,ok)=>{cons
   const hist=ls.get('lv-orders',[]);hist.unshift({nr:r.nr,tel:CK.phone.replace(/\D/g,'').slice(-3),at:Date.now()});ls.set('lv-orders',hist.slice(0,10));
   cart=[];code='';ls.set('lv-code','');saveCart();step='done';renderCart();
   setTimeout(()=>{const o=$('#openTg');o&&o.focus()},100);
- }catch(e){toast(e.message);btn.disabled=false;btn.innerHTML=TG+'Zamów na Telegramie'}}
+ }catch(e){toast(e.message);btn.disabled=false;btn.innerHTML=TG+'Zamów na Telegramie';api('/api/shop').then(r=>{P=r.products||P;saveCart();quote()}).catch(()=>{})}}
 function bindClose(){$$('[data-close]').forEach(x=>x.onclick=e=>{if(x.tagName==='A'){closeCart();return}e.preventDefault();closeCart()})}
 // ---------- śledzenie ----------
 const STS=[['nowe','Przyjęte'],['oplacone','Opłacone'],['wyslane','Wysłane'],['dostarczone','Dostarczone']];

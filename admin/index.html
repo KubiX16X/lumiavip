@@ -113,6 +113,7 @@ h1{font:700 24px var(--hf);margin:24px 0 6px}
  .tabs{margin-left:0;width:100%}
  .tbl thead{display:none}.tbl tr{display:grid;grid-template-columns:1fr 1fr;gap:6px;padding:10px 0;border-bottom:1px solid var(--ln)}.tbl td{padding:0}
 }
+.vt{width:100%;border-collapse:collapse;margin:6px 0 10px}.vt th{text-align:left;font-size:12px;opacity:.7;font-weight:600;padding:0 4px 6px}.vt td{padding:3px 4px}.vt td:nth-child(2){width:90px}.vt td:last-child{width:44px}.vt input{width:100%;box-sizing:border-box;height:40px;border-radius:9px;border:1px solid var(--ln);background:var(--s1);color:inherit;padding:0 9px;font:inherit}.vt .btn{padding:8px 12px;font-size:16px;line-height:1}
 </style>
 </head>
 <body>
@@ -145,11 +146,15 @@ function shell(){const nw=D.orders.filter(o=>o.status==='nowe').length;
 function render(){$('#app').innerHTML=shell();$$('[data-tab]').forEach(b=>b.onclick=()=>{tab=b.dataset.tab;render()});$('#out').onclick=()=>logout();
  ({prod:prodTab,ord:ordTab,codes:codesTab,set:setTab})[tab]()}
 // ---------- produkty ----------
-const STK={in:['Dostępny','ok'],last:['Ostatnia sztuka','w'],out:['Wyprzedany','bad']};
+const vlist=p=>(Array.isArray(p.variants)?p.variants:[]).map(v=>typeof v==='string'?{n:v,q:null}:{n:String(v&&v.n||''),q:v&&v.q!=null&&v.q!==''?+v.q:null}).filter(v=>v.n);
+function stockInfo(p){const vs=vlist(p);let t;if(vs.length)t=vs.reduce((a,v)=>a+(v.q==null?999:v.q),0);else t=p.qty==null?(p.stock==='out'?0:999):+p.qty;
+ const pill=t<=0?['Wyprzedany','bad']:t===1?['Ostatnia sztuka','w']:['Dostępny','ok'];
+ const txt=vs.length?vs.map(v=>esc(v.n)+(v.q==null?'':': '+v.q)).join(', ')+' szt.':(t>=999?'':t+' szt.');return{pill,txt}}
+const SIZES={'Ubrania':['XS','S','M','L','XL','XXL'],'Buty':['36','37','38','39','40','41','42','43','44','45','46']};
 function prodTab(){const L=D.products.filter(p=>!pq||(p.title+' '+p.brand+' '+p.category).toLowerCase().includes(pq.toLowerCase()));
  $('#main').innerHTML=`<div class="top"><div><h1 style="margin:0">Produkty</h1><p class="hint">${D.products.length} w sklepie${D.ai?'':'. AI do opisów nie jest podłączone (instrukcja, krok 5).'}</p></div><button class="btn" id="add">+ Dodaj produkt</button></div>
  ${D.products.length>6?`<input class="in" id="pq" placeholder="Szukaj w produktach" value="${esc(pq)}" style="margin-bottom:12px">`:''}
- <div class="list">${L.length?L.map(p=>`<div class="row"><img src="${IMG(p.images[0])}" alt="" loading="lazy"><div><b>${esc(p.title)}</b><small>${esc(p.brand?p.brand+', ':'')}${esc(p.category)}${p.variants&&p.variants.length?', '+esc(p.variants.join(' / ')):''}</small><div style="margin-top:4px"><span class="pill ${STK[p.stock||'in'][1]}">${STK[p.stock||'in'][0]}</span>${p.visible===false?'<span class="pill">ukryty</span>':''}<b style="display:inline;margin-left:6px">${zl(p.price)}</b>${p.oldPrice?` <s class="mu">${zl(p.oldPrice)}</s>`:''}</div></div><div class="a"><button class="btn ghost sm" data-edit="${p.id}">Edytuj</button><button class="btn ghost sm" data-vis="${p.id}">${p.visible===false?'Pokaż':'Ukryj'}</button><button class="btn red sm" data-del="${p.id}">Usuń</button></div></div>`).join(''):`<div class="empty">${D.products.length?'Nic nie pasuje do wyszukiwania.':'Nie masz jeszcze produktów. Kliknij „Dodaj produkt” i wgraj zdjęcie, a AI napisze tytuł i opis.'}</div>`}</div>`;
+ <div class="list">${L.length?L.map(p=>`<div class="row"><img src="${IMG(p.images[0])}" alt="" loading="lazy"><div><b>${esc(p.title)}</b><small>${esc(p.brand?p.brand+', ':'')}${esc(p.category)}</small><div style="margin-top:4px"><span class="pill ${stockInfo(p).pill[1]}">${stockInfo(p).pill[0]}</span><span class="mu" style="font-size:12.5px;margin-right:6px">${stockInfo(p).txt}</span>${p.visible===false?'<span class="pill">ukryty</span>':''}<b style="display:inline;margin-left:6px">${zl(p.price)}</b>${p.oldPrice?` <s class="mu">${zl(p.oldPrice)}</s>`:''}</div></div><div class="a"><button class="btn ghost sm" data-edit="${p.id}">Edytuj</button><button class="btn ghost sm" data-vis="${p.id}">${p.visible===false?'Pokaż':'Ukryj'}</button><button class="btn red sm" data-del="${p.id}">Usuń</button></div></div>`).join(''):`<div class="empty">${D.products.length?'Nic nie pasuje do wyszukiwania.':'Nie masz jeszcze produktów. Kliknij „Dodaj produkt” i wgraj zdjęcie, a AI napisze tytuł i opis.'}</div>`}</div>`;
  $('#add').onclick=()=>openEd(null);
  const q=$('#pq');if(q)q.oninput=()=>{pq=q.value;const pos=q.selectionStart;prodTab();const n=$('#pq');n.focus();n.setSelectionRange(pos,pos)};
  $$('[data-edit]').forEach(b=>b.onclick=()=>openEd(D.products.find(p=>p.id===b.dataset.edit)));
@@ -157,8 +162,8 @@ function prodTab(){const L=D.products.filter(p=>!pq||(p.title+' '+p.brand+' '+p.
  $$('[data-del]').forEach(b=>b.onclick=async()=>{const p=D.products.find(x=>x.id===b.dataset.del);if(!confirm('Usunąć „'+p.title+'” razem ze zdjęciami? Tego nie da się cofnąć.'))return;try{await api('/api/admin/product?id='+encodeURIComponent(p.id),{method:'DELETE'});D.products=D.products.filter(x=>x.id!==p.id);toast('Produkt usunięty');prodTab()}catch(e){toast(e.message,1)}});
 }
 let E=null,newImgs=[],aiState='',aiMsg='',busy=0;
-function openEd(p){E=p?JSON.parse(JSON.stringify(p)):{title:'',brand:'',category:(D.settings.categories||[])[0]||'',description:'',price:'',oldPrice:'',variants:[],variantLabel:'Rozmiar',stock:'in',badge:'',visible:true,images:[]};
- E.pending=[];newImgs=[];aiState='';aiMsg='';$('#edT').textContent=p?'Edytuj produkt':'Nowy produkt';renderEd();$('#ed').classList.add('on');document.body.style.overflow='hidden'}
+function openEd(p){E=p?JSON.parse(JSON.stringify(p)):{title:'',brand:'',category:(D.settings.categories||[])[0]||'',description:'',price:'',oldPrice:'',variants:[],variantLabel:'Rozmiar',qty:1,badge:'',visible:true,images:[]};
+ E.variants=vlist(E).map(v=>({n:v.n,q:v.q==null?1:v.q}));E.hasSizes=E.variants.length>0;if(E.qty==null&&!E.hasSizes)E.qty=E.stock==='out'?0:1;E.pending=[];newImgs=[];aiState='';aiMsg='';$('#edT').textContent=p?'Edytuj produkt':'Nowy produkt';renderEd();$('#ed').classList.add('on');document.body.style.overflow='hidden'}
 async function closeEd(saved){if(!saved&&newImgs.length){newImgs.forEach(id=>api('/api/admin/img?id='+id,{method:'DELETE'}).catch(()=>{}))}$('#ed').classList.remove('on');document.body.style.overflow='';E=null}
 $$('[data-closeed]').forEach(b=>b.onclick=()=>{if(busy){toast('Poczekaj, aż zdjęcia się wgrają');return}closeEd(false)});
 function renderEd(){const cats=D.settings.categories||[];const b=$('#edB');
@@ -168,18 +173,28 @@ function renderEd(){const cats=D.settings.categories||[];const b=$('#edB');
  <label class="f"><span>Nazwa produktu</span><input class="in" data-k="title" value="${esc(E.title)}" maxlength="100"></label>
  <div class="two"><label class="f"><span>Marka</span><input class="in" data-k="brand" value="${esc(E.brand)}" maxlength="40"></label><label class="f"><span>Kategoria</span><select class="in" data-k="category">${cats.map(c=>`<option ${c===E.category?'selected':''}>${esc(c)}</option>`).join('')}</select></label></div>
  <label class="f"><span>Opis</span><textarea class="in" data-k="description" rows="5" maxlength="2000">${esc(E.description)}</textarea></label>
- <div class="three"><label class="f"><span>Cena (zł)</span><input class="in" data-k="price" type="number" inputmode="decimal" min="0" step="0.01" value="${esc(E.price)}" placeholder="np. 249"></label><label class="f"><span>Cena przed obniżką (opcjonalnie)</span><input class="in" data-k="oldPrice" type="number" inputmode="decimal" min="0" step="0.01" value="${esc(E.oldPrice||'')}"></label><label class="f"><span>Dostępność</span><select class="in" data-k="stock"><option value="in" ${E.stock==='in'?'selected':''}>Dostępny</option><option value="last" ${E.stock==='last'?'selected':''}>Ostatnia sztuka</option><option value="out" ${E.stock==='out'?'selected':''}>Wyprzedany</option></select></label></div>
- <div class="two"><label class="f"><span>Warianty, oddziel przecinkami (opcjonalnie)</span><input class="in" data-k="variants" value="${esc((E.variants||[]).join(', '))}" placeholder="np. S, M, L albo 50 ml, 100 ml"></label><label class="f"><span>Nazwa wariantu</span><select class="in" data-k="variantLabel">${['Rozmiar','Pojemność','Kolor','Długość','Wersja'].map(v=>`<option ${v===E.variantLabel?'selected':''}>${v}</option>`).join('')}</select></label></div>
+ <div class="three"><label class="f"><span>Cena (zł)</span><input class="in" data-k="price" type="number" inputmode="decimal" min="0" step="0.01" value="${esc(E.price)}" placeholder="np. 249"></label><label class="f"><span>Cena przed obniżką (opcjonalnie)</span><input class="in" data-k="oldPrice" type="number" inputmode="decimal" min="0" step="0.01" value="${esc(E.oldPrice||'')}"></label><label class="f"><span>${E.hasSizes?'Sztuk razem':'Ilość sztuk'}</span>${E.hasSizes?`<input class="in" value="${E.variants.reduce((a,v)=>a+(+v.q||0),0)}" disabled>`:`<input class="in" data-k="qty" type="number" inputmode="numeric" min="0" step="1" value="${esc(E.qty)}">`}</label></div>
+ <div class="box" style="background:var(--bg)"><label class="chk" style="margin:0"><input type="checkbox" id="hasSizes" ${E.hasSizes?'checked':''}> Ten produkt ma rozmiary (ubrania, buty)</label><p class="hint">Zostaw odznaczone przy rozmiarze uniwersalnym albo one size. Wtedy klient nie wybiera rozmiaru.</p>
+ ${E.hasSizes?`<div class="two" style="margin-top:12px"><label class="f"><span>Nazwa wyboru</span><select class="in" data-k="variantLabel">${['Rozmiar','Pojemność','Długość','Wersja'].map(v=>`<option ${v===E.variantLabel?'selected':''}>${v}</option>`).join('')}</select></label><div></div></div>
+ <table class="vt"><thead><tr><th>${esc(E.variantLabel||'Rozmiar')}</th><th>Sztuk</th><th></th></tr></thead><tbody>${E.variants.map((v,i)=>`<tr><td><input data-vn="${i}" value="${esc(v.n)}" placeholder="np. M"></td><td><input data-vq="${i}" type="number" min="0" step="1" inputmode="numeric" value="${esc(v.q)}"></td><td><button class="btn red sm" data-vr="${i}" aria-label="Usuń rozmiar">×</button></td></tr>`).join('')}</tbody></table>
+ <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px"><button class="btn ghost sm" id="addV">+ Dodaj rozmiar</button><button class="btn ghost sm" data-fill="Ubrania">Wstaw XS–XXL</button><button class="btn ghost sm" data-fill="Buty">Wstaw 36–46</button></div><p class="hint">Rozmiar z zerem sztuk klient zobaczy jako niedostępny.</p>`:''}</div>
  <div class="two"><label class="f"><span>Oznaczenie na zdjęciu (opcjonalnie)</span><input class="in" data-k="badge" value="${esc(E.badge)}" maxlength="16" placeholder="np. NOWOŚĆ, HIT"></label><label class="chk" style="margin-top:28px"><input type="checkbox" data-k="visible" ${E.visible!==false?'checked':''}> Widoczny w sklepie</label></div>`;
  $('#drop').onclick=()=>$('#file').click();
  ['dragenter','dragover'].forEach(ev=>$('#drop').addEventListener(ev,e=>{e.preventDefault();$('#drop').classList.add('hov')}));
  ['dragleave','drop'].forEach(ev=>$('#drop').addEventListener(ev,e=>{e.preventDefault();$('#drop').classList.remove('hov')}));
  $('#drop').addEventListener('drop',e=>addFiles(e.dataTransfer.files));
- $$('[data-k]',b).forEach(i=>i.oninput=i.onchange=()=>{const k=i.dataset.k;E[k]=i.type==='checkbox'?i.checked:k==='variants'?i.value.split(',').map(s=>s.trim()).filter(Boolean):i.value});
+ $$('[data-k]',b).forEach(i=>i.oninput=i.onchange=()=>{const k=i.dataset.k;E[k]=i.type==='checkbox'?i.checked:i.value;if(k==='variantLabel')renderEdKeep()});
+ $('#hasSizes').onchange=e=>{E.hasSizes=e.target.checked;if(E.hasSizes&&!E.variants.length)E.variants=[{n:'',q:1}];renderEdKeep()};
+ $$('[data-vn]',b).forEach(i=>i.oninput=()=>{E.variants[+i.dataset.vn].n=i.value.trim()});
+ $$('[data-vq]',b).forEach(i=>i.oninput=()=>{E.variants[+i.dataset.vq].q=Math.max(0,parseInt(i.value,10)||0)});
+ $$('[data-vr]',b).forEach(x=>x.onclick=()=>{E.variants.splice(+x.dataset.vr,1);renderEdKeep()});
+ const av=$('#addV');if(av)av.onclick=()=>{E.variants.push({n:'',q:1});renderEdKeep();const ins=$$('[data-vn]');ins[ins.length-1].focus()};
+ $$('[data-fill]',b).forEach(x=>x.onclick=()=>{const have=new Set(E.variants.map(v=>v.n.toLowerCase()));E.variants=E.variants.filter(v=>v.n);SIZES[x.dataset.fill].forEach(z=>{if(!have.has(z.toLowerCase()))E.variants.push({n:z,q:0})});const ord=SIZES[x.dataset.fill].map(z=>z.toLowerCase()),ix=v=>{const k=ord.indexOf(v.n.toLowerCase());return k<0?999:k};E.variants.sort((a,b)=>ix(a)-ix(b));renderEdKeep()});
  $$('[data-mv]',b).forEach(x=>x.onclick=()=>{const i=+x.dataset.mv,j=i+ +x.dataset.d;[E.images[i],E.images[j]]=[E.images[j],E.images[i]];renderEd()});
  $$('[data-rmi]',b).forEach(x=>x.onclick=()=>{const id=E.images.splice(+x.dataset.rmi,1)[0];if(newImgs.includes(id)){newImgs=newImgs.filter(n=>n!==id);api('/api/admin/img?id='+id,{method:'DELETE'}).catch(()=>{})}renderEd()});
  const ab=$('#aiGo');if(ab)ab.onclick=()=>describe(true);
 }
+function renderEdKeep(){const d=$('#ed'),y=d.scrollTop;renderEd();d.scrollTop=y}
 function aiBox(){if(!E.images.length&&!E.pending.length)return'';
  if(!D.ai)return`<div class="ai">AI do opisów nie jest podłączone, wpisz tytuł i opis ręcznie.</div>`;
  if(aiState==='run')return`<div class="ai run"><span class="spin"></span>AI ogląda zdjęcie i pisze tytuł oraz opis…</div>`;
@@ -204,7 +219,7 @@ async function addFiles(files){files=[...files].filter(f=>/^image\//.test(f.type
 async function describe(force){if(!E||!E.images.length)return;aiState='run';renderEd();
  try{let blob=aiBlob;if(!blob||force){const r=await fetch(IMG(E.images[0]));const b=await r.blob();const im=await loadImg(b);blob=await toBlob(im.i,640,'image/jpeg',.85);URL.revokeObjectURL(im.u)}
   const r=await api('/api/admin/describe',{method:'POST',body:blob,headers:{'content-type':'image/jpeg'}});aiBlob=null;
-  if(!E)return;if(r.title)E.title=r.title;if(r.brand)E.brand=r.brand;if(r.category)E.category=r.category;if(r.description)E.description=r.description;aiState='ok'}
+  if(!E)return;if(r.title)E.title=r.title;if(r.brand)E.brand=r.brand;if(r.category)E.category=r.category;if(r.description)E.description=r.description;if(r.size&&!E.variants.some(v=>v.n.toLowerCase()===r.size.toLowerCase())){E.hasSizes=true;E.variants=E.variants.filter(v=>v.n);E.variants.push({n:r.size,q:1})}aiState='ok'}
  catch(e){aiState='bad';aiMsg=e.message}
  if(E){renderEd();if(aiState==='ok'){const pr=$('[data-k="price"]');pr&&!pr.value&&pr.focus()}}}
 $('#edSave').onclick=async()=>{if(busy){toast('Poczekaj, aż zdjęcia się wgrają');return}
@@ -213,7 +228,8 @@ $('#edSave').onclick=async()=>{if(busy){toast('Poczekaj, aż zdjęcia się wgraj
  if(!String(E.title).trim()){toast('Wpisz nazwę produktu',1);$('[data-k="title"]').focus();return}
  if(!(pr>0)){toast('Wpisz cenę',1);$('[data-k="price"]').focus();return}
  const b=$('#edSave');b.disabled=true;b.textContent='Zapisuję…';
- try{const body={...E,price:pr,oldPrice:parseFloat(String(E.oldPrice||'').replace(',','.'))||0};delete body.pending;
+  if(E.hasSizes){E.variants=E.variants.filter(v=>v.n.trim());if(!E.variants.length){toast('Dodaj co najmniej jeden rozmiar albo odznacz rozmiary',1);b.disabled=false;b.textContent='Zapisz produkt';renderEdKeep();return}}
+ try{const body={...E,price:pr,oldPrice:parseFloat(String(E.oldPrice||'').replace(',','.'))||0,variants:E.hasSizes?E.variants:[],qty:E.hasSizes?null:Math.max(0,parseInt(E.qty,10)||0)};delete body.pending;
   const r=await api('/api/admin/product',{method:'POST',body:JSON.stringify(body)});
   const i=D.products.findIndex(x=>x.id===r.product.id);if(i>=0)D.products[i]=r.product;else D.products.unshift(r.product);
   closeEd(true);toast('Produkt zapisany');prodTab()}
@@ -229,8 +245,8 @@ function ordTab(){const L=D.orders.filter(o=>ofl==='all'||o.status===ofl);
  <div class="oa"><select data-st="${o.nr}" aria-label="Status">${Object.entries(OST).map(([k,v])=>`<option value="${k}" ${o.status===k?'selected':''}>${v[0]}</option>`).join('')}</select><input data-tr="${o.nr}" value="${esc(o.tracking)}" placeholder="Numer przesyłki"><button class="btn sm" data-save="${o.nr}">Zapisz</button><button class="btn red sm" data-odel="${o.nr}">Usuń</button></div></div>`).join(''):'<div class="empty">Brak zamówień w tym widoku.</div>'}</div>`;
  $('#rf').onclick=async()=>{try{await load();render();toast('Odświeżone')}catch(e){toast(e.message,1)}};
  $$('[data-of]').forEach(b=>b.onclick=()=>{ofl=b.dataset.of;ordTab()});
- $$('[data-save]').forEach(b=>b.onclick=async()=>{const nr=b.dataset.save;try{const r=await api('/api/admin/order',{method:'POST',body:JSON.stringify({nr,status:$(`[data-st="${nr}"]`).value,tracking:$(`[data-tr="${nr}"]`).value})});Object.assign(D.orders.find(o=>o.nr===nr),r.order);toast('Zapisane. Klient zobaczy nowy status w zakładce Śledź.');render()}catch(e){toast(e.message,1)}});
- $$('[data-odel]').forEach(b=>b.onclick=async()=>{const nr=b.dataset.odel;if(!confirm('Usunąć zamówienie '+nr+'? Tego nie da się cofnąć.'))return;try{await api('/api/admin/order',{method:'POST',body:JSON.stringify({nr,delete:true})});D.orders=D.orders.filter(o=>o.nr!==nr);toast('Usunięte');render()}catch(e){toast(e.message,1)}});
+ $$('[data-save]').forEach(b=>b.onclick=async()=>{const nr=b.dataset.save;try{const r=await api('/api/admin/order',{method:'POST',body:JSON.stringify({nr,status:$(`[data-st="${nr}"]`).value,tracking:$(`[data-tr="${nr}"]`).value})});Object.assign(D.orders.find(o=>o.nr===nr),r.order);if(r.products)D.products=r.products;toast(r.products?(r.order.status==='anulowane'?'Anulowane. Sztuki wróciły na stan.':'Zapisane. Sztuki znowu zdjęte ze stanu.'):'Zapisane. Klient zobaczy nowy status w zakładce Śledź.');render()}catch(e){toast(e.message,1)}});
+ $$('[data-odel]').forEach(b=>b.onclick=async()=>{const nr=b.dataset.odel;if(!confirm('Usunąć zamówienie '+nr+'? Tego nie da się cofnąć. Jeśli było nowe, sztuki wrócą na stan.'))return;try{const r=await api('/api/admin/order',{method:'POST',body:JSON.stringify({nr,delete:true})});if(r.products)D.products=r.products;D.orders=D.orders.filter(o=>o.nr!==nr);toast('Usunięte');render()}catch(e){toast(e.message,1)}});
 }
 // ---------- kody ----------
 function codesTab(){const C=D.codes.length?D.codes:[];
