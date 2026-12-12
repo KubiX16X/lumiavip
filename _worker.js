@@ -31,6 +31,7 @@ const orderNr = () => { const a = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'; let s = 'L
 const money = n => Math.round(Number(n || 0) * 100) / 100;
 const zl = n => money(n).toFixed(2).replace('.', ',').replace(',00', '') + ' zł';
 const clean = (s, max = 500) => String(s == null ? '' : s).replace(/[\u0000-\u001f]/g, ' ').trim().slice(0, max);
+const cleanML = (s, max = 2000) => String(s == null ? '' : s).replace(/\r/g, '').replace(/[\u0000-\u0009\u000b-\u001f]/g, ' ').replace(/#\S*/g, '').replace(/\n{3,}/g, '\n\n').trim().slice(0, max);
 const digits = s => String(s || '').replace(/\D/g, '');
 
 async function getJSON(env, key, def) {
@@ -112,12 +113,21 @@ function telegramText(o, st, url) {
 }
 
 // ---------- opis produktu ze zdjęcia (Workers AI) ----------
-const PROMPT = `Jesteś copywriterem sklepu internetowego z ubraniami, perfumami i akcesoriami.
-Na zdjęciu jest jeden produkt do sprzedaży. Napisz po polsku:
-- "tytul": krótka nazwa produktu do sklepu (maks. 60 znaków), z marką, jeśli marka jest wyraźnie widoczna na zdjęciu,
-- "marka": marka widoczna na produkcie albo pusty tekst, jeśli jej nie widać (nie zgaduj),
-- "kategoria": jedna z: KATEGORIE,
-- "opis": 2–3 zdania opisu dla klienta: co to jest, kolor, materiał lub charakter, do czego pasuje. Bez wymyślania składu, rozmiarów i cen, bez wykrzykników.
+const PROMPT = `Jesteś sprzedawcą, który wystawia ogłoszenia jak na Vinted: krótko, rzeczowo, po ludzku. Sklep sprzedaje ubrania, perfumy i akcesoria.
+Na zdjęciu jest jeden produkt. Opisz WYŁĄCZNIE to, co faktycznie widać na zdjęciu. Niczego nie zgaduj i nie dopisuj.
+
+Zasady:
+- Marka tylko wtedy, gdy logo albo napis marki jest wyraźnie widoczny.
+- Rozmiar, wymiary, pojemność, skład tylko wtedy, gdy da się je odczytać ze zdjęcia (metka, etykieta, napis, miarka). Jeśli ich nie widać, w ogóle o nich nie pisz.
+- Stan: "nowa z metką" / "nowy z metką" tylko gdy metka jest widoczna. Jeśli nie widać metki, pomiń stan.
+- Bez hashtagów (#), bez emoji, bez wykrzykników, bez słów typu "idealny", "must have", "luksusowy".
+
+Zwróć:
+- "tytul": jak tytuł na Vinted, maks. 60 znaków: rodzaj produktu, marka (jeśli widoczna), kolor i jedna cecha, np. "Czapka beanie Nike kremowa prążkowana". Bez wielkich liter w całych słowach.
+- "marka": widoczna marka albo pusty tekst.
+- "kategoria": jedna z: KATEGORIE.
+- "opis": najpierw jedno krótkie zdanie, co to jest. Potem w osobnych liniach tylko te cechy, które widać, w formacie "Nazwa: wartość", np. "Kolor: kremowy", "Materiał: dzianina w prążek", "Detale: wyszywane logo z przodu, wywijany brzeg", "Stan: nowa z metką", "Rozmiar: uniwersalny" (tylko jeśli napisany na metce). Linie oddziel znakiem nowej linii.
+
 Odpowiedz wyłącznie obiektem JSON z kluczami tytul, marka, kategoria, opis.`;
 
 function parseAI(txt, cats) {
@@ -133,7 +143,7 @@ function parseAI(txt, cats) {
   if (m) { try { o = JSON.parse(m[0]); } catch (e) { try { o = JSON.parse(m[0].replace(/,\s*}/g, '}')); } catch (e2) {} } }
   if (!o) return null;
   const cat = cats.find(c => c.toLowerCase() === String(o.kategoria || '').toLowerCase()) || '';
-  return { title: clean(o.tytul || o.title, 80), brand: clean(o.marka || o.brand, 40), category: cat, description: clean(o.opis || o.description, 700) };
+  return { title: clean(o.tytul || o.title, 80).replace(/#\S*/g, '').trim(), brand: clean(o.marka || o.brand, 40), category: cat, description: cleanML(o.opis || o.description, 900) };
 }
 async function runAI(env, model, input) {
   try { return await env.AI.run(model, input); }
@@ -255,7 +265,7 @@ export default {
           const variants = (Array.isArray(b.variants) ? b.variants : String(b.variants || '').split(',')).map(v => clean(v, 30)).filter(Boolean).slice(0, 20);
           const prod = {
             id: b.id && products.some(x => x.id === b.id) ? b.id : rid(10),
-            title: clean(b.title, 100), brand: clean(b.brand, 40), description: clean(b.description, 2000),
+            title: clean(b.title, 100), brand: clean(b.brand, 40), description: cleanML(b.description, 2000),
             category: st.categories.includes(b.category) ? b.category : (st.categories[0] || ''),
             price: money(b.price), oldPrice: b.oldPrice ? money(b.oldPrice) : 0,
             variants, variantLabel: clean(b.variantLabel || 'Rozmiar', 20),
