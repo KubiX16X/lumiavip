@@ -99,6 +99,15 @@ nav.bn .n:empty{display:none}
 .vars button{min-width:52px;height:44px;padding:0 14px;border-radius:10px;border:1px solid var(--ln);background:var(--s1);font-weight:700}
 .vars button.on{border-color:var(--ac);background:rgba(231,199,122,.12);color:var(--ac2)}
 .vars.err button{border-color:var(--bad)}
+.card .qa{margin-top:auto;height:42px;border-radius:11px;border:0;background:var(--ac);color:#151006;font-weight:800;font-size:14px;cursor:pointer;font-family:inherit}
+.card .qa:active{transform:scale(.98)}
+.card>.pr,.card>.sz,.card>.st{margin-bottom:0}
+.qs{position:fixed;inset:0;z-index:50;background:rgba(0,0,0,.6);display:flex;align-items:flex-end;justify-content:center;opacity:0;pointer-events:none;transition:opacity .2s}
+.qs.on{opacity:1;pointer-events:auto}
+.qsb{width:min(460px,100%);background:var(--s1);border:1px solid var(--ln);border-radius:20px 20px 0 0;padding:20px 18px calc(20px + var(--bh));display:flex;flex-direction:column;gap:12px}
+@media(min-width:700px){.qs{align-items:center}.qsb{border-radius:20px}}
+.qsb .hd{display:flex;gap:12px;align-items:center}.qsb .hd img{width:56px;height:70px;object-fit:cover;border-radius:10px}.qsb .hd b{display:block;font-size:15px}.qsb .hd span{color:var(--mu);font-size:13px}
+.qsb .x{margin-left:auto;width:38px;height:38px;border-radius:50%;border:1px solid var(--ln);background:none;color:inherit;font-size:18px;flex:none}
 .vars button.na{opacity:.4;text-decoration:line-through;cursor:not-allowed}
 .avl{display:block;margin-top:10px;font-size:13.5px;color:var(--mu);font-weight:700}
 .avl b{color:var(--tx)}
@@ -268,7 +277,7 @@ const szt=n=>n+' szt.';
 function stockTxt(p){const t=total(p);return t<=0?'<span class="st out">Wyprzedane</span>':t===1?'<span class="st last">Ostatnia sztuka</span>':''}
 function sizesTxt(p){const vs=vlist(p).filter(v=>v.q==null||v.q>0);return vs.length?`<span class="sz">${esc(p.variantLabel||'Rozmiar')}: ${vs.map(v=>esc(v.n)).join(', ')}</span>`:''}
 function card(p){const f=favs.includes(p.id),sale=p.oldPrice>p.price;
- return`<a class="card" href="#/p/${p.id}"><div class="ph ${isOut(p)?'out':''}"><img src="${IMG(p.images[0])}" alt="${esc(p.title)}" loading="lazy">${p.badge?`<span class="bdg">${esc(p.badge)}</span>`:sale?`<span class="bdg sale">−${Math.round((1-p.price/p.oldPrice)*100)}%</span>`:''}<button class="fav ${f?'on':''}" data-fav="${p.id}" aria-label="${f?'Usuń z ulubionych':'Dodaj do ulubionych'}">${HEART}</button></div>${p.brand?`<small>${esc(p.brand)}</small>`:''}<h3>${esc(p.title)}</h3><div class="pr"><b>${zl(p.price)}</b>${sale?`<s>${zl(p.oldPrice)}</s>`:''}</div>${sizesTxt(p)}${stockTxt(p)}</a>`}
+ return`<a class="card" href="#/p/${p.id}"><div class="ph ${isOut(p)?'out':''}"><img src="${IMG(p.images[0])}" alt="${esc(p.title)}" loading="lazy">${p.badge?`<span class="bdg">${esc(p.badge)}</span>`:sale?`<span class="bdg sale">−${Math.round((1-p.price/p.oldPrice)*100)}%</span>`:''}<button class="fav ${f?'on':''}" data-fav="${p.id}" aria-label="${f?'Usuń z ulubionych':'Dodaj do ulubionych'}">${HEART}</button></div>${p.brand?`<small>${esc(p.brand)}</small>`:''}<h3>${esc(p.title)}</h3><div class="pr"><b>${zl(p.price)}</b>${sale?`<s>${zl(p.oldPrice)}</s>`:''}</div>${sizesTxt(p)}${stockTxt(p)}${isOut(p)?'':`<button class="qa" data-qa="${p.id}">Dodaj do koszyka</button>`}</a>`}
 function list(){let L=P.slice();if(cat!=='Wszystkie')L=L.filter(p=>p.category===cat);
  if(query){const q=query.toLowerCase();L=L.filter(p=>(p.title+' '+p.brand+' '+p.category+' '+p.description).toLowerCase().includes(q))}
  if(sort==='lo')L.sort((a,b)=>a.price-b.price);else if(sort==='hi')L.sort((a,b)=>b.price-a.price);else L.sort((a,b)=>(b.created||0)-(a.created||0));
@@ -408,6 +417,16 @@ function route(){const h=decodeURIComponent(location.hash||'#/');document.title=
  if(h.startsWith('#/p/'))product(h.slice(4));else if(h.startsWith('#/ulubione'))favPage();else if(h.startsWith('#/sledz'))track(h.slice(8).replace(/^\//,''));else if(h.startsWith('#/info'))info();else if(h.startsWith('#/szukaj'))home(true);else home(false);
  setNav();if(!h.startsWith('#/p/'))window.scrollTo(0,0);else window.scrollTo(0,0)}
 addEventListener('hashchange',route);
+function qaAdd(p,vn){const a=Math.min(20,avail(p,vn))-inCart(p.id,vn);if(a<=0){toast('Wszystkie dostępne sztuki masz już w koszyku');return false}const ex=cart.find(c=>c.id===p.id&&c.variant===vn);if(ex)ex.qty+=1;else cart.push({id:p.id,variant:vn,qty:1});saveCart();toast('Dodano do koszyka'+(vn?' ('+vn+')':''));return true}
+function qaClose(){const q=$('#qs');if(q){q.classList.remove('on');setTimeout(()=>q.remove(),200)}}
+function quickAdd(id){const p=byId(id);if(!p)return;const vs=vlist(p);if(!vs.length){qaAdd(p,'');return}
+ const ok=vs.filter(v=>v.q==null||v.q>0);if(ok.length===1){qaAdd(p,ok[0].n);return}
+ qaClose();const d=document.createElement('div');d.className='qs';d.id='qs';
+ d.innerHTML=`<div class="qsb" role="dialog" aria-label="Wybierz rozmiar"><div class="hd"><img src="${IMG(p.images[0])}" alt=""><div><b>${esc(p.title)}</b><span>Wybierz ${esc((p.variantLabel||'rozmiar').toLowerCase())}</span></div><button class="x" aria-label="Zamknij">×</button></div><div class="vars">${vs.map(v=>{const na=v.q!=null&&v.q<=0;return`<button data-qv="${esc(v.n)}" class="${na?'na':''}" ${na?'disabled':''}>${esc(v.n)}</button>`}).join('')}</div></div>`;
+ document.body.appendChild(d);requestAnimationFrame(()=>d.classList.add('on'));
+ d.onclick=e=>{if(e.target===d||e.target.closest('.x')){qaClose();return}const b=e.target.closest('[data-qv]');if(b&&!b.disabled){if(qaAdd(p,b.dataset.qv))qaClose()}}}
+document.addEventListener('click',e=>{const q=e.target.closest('[data-qa]');if(q){e.preventDefault();e.stopPropagation();quickAdd(q.dataset.qa)}},true);
+document.addEventListener('keydown',e=>{if(e.key==='Escape')qaClose()});addEventListener('hashchange',qaClose);
 document.addEventListener('click',e=>{const f=e.target.closest('[data-fav]');if(f){e.preventDefault();e.stopPropagation();toggleFav(f.dataset.fav);f.classList.toggle('on');toast(favs.includes(f.dataset.fav)?'Dodano do ulubionych':'Usunięto z ulubionych');if(location.hash.startsWith('#/ulubione'))favPage();return}
  const c=e.target.closest('[data-cart]');if(c){e.preventDefault();openCart();setNav();return}});
 $('#ov').onclick=closeCart;$('#cart .x').onclick=closeCart;
