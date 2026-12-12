@@ -121,7 +121,12 @@ Na zdjęciu jest jeden produkt do sprzedaży. Napisz po polsku:
 Odpowiedz wyłącznie obiektem JSON z kluczami tytul, marka, kategoria, opis.`;
 
 function parseAI(txt, cats) {
-  if (txt && typeof txt === 'object') txt = txt.response || txt.result || txt.description || JSON.stringify(txt);
+  if (txt && typeof txt === 'object') {
+    let r = txt.response !== undefined ? txt.response : txt.result !== undefined ? txt.result : txt;
+    if (r && typeof r === 'object' && r.choices && r.choices[0]) r = r.choices[0].message && r.choices[0].message.content;
+    if (r && typeof r === 'object' && (r.tytul || r.title)) txt = JSON.stringify(r);
+    else txt = typeof r === 'string' ? r : JSON.stringify(r);
+  }
   txt = String(txt || '');
   let o = null;
   const m = txt.match(/\{[\s\S]*\}/);
@@ -145,21 +150,20 @@ async function describe(env, bytes, mime) {
   const u8 = new Uint8Array(bytes);
   let b64 = ''; for (let i = 0; i < u8.length; i += 0x8000) b64 += String.fromCharCode.apply(null, u8.subarray(i, i + 0x8000));
   b64 = btoa(b64);
+  const dataUrl = `data:${mime || 'image/jpeg'};base64,${b64}`;
+  const chat = { messages: [{ role: 'user', content: [{ type: 'text', text: prompt }, { type: 'image_url', image_url: { url: dataUrl } }] }], max_tokens: 600 };
   const tries = [
-    () => runAI(env, '@cf/meta/llama-3.2-11b-vision-instruct', { messages: [{ role: 'user', content: [{ type: 'text', text: prompt }, { type: 'image_url', image_url: { url: `data:${mime || 'image/jpeg'};base64,${b64}` } }] }], max_tokens: 500 }),
-    () => runAI(env, '@cf/meta/llama-3.2-11b-vision-instruct', { messages: [{ role: 'user', content: prompt }], image: Array.from(u8), max_tokens: 500 }),
-    async () => {
-      const en = await runAI(env, '@cf/llava-hf/llava-1.5-7b-hf', { image: Array.from(u8), prompt: 'Describe the product in this photo for an online shop: type of item, colour, material, style and any visible brand name.', max_tokens: 300 });
-      const desc = en.description || en.response || '';
-      return runAI(env, '@cf/meta/llama-3.1-8b-instruct', { messages: [{ role: 'system', content: prompt }, { role: 'user', content: 'Opis zdjęcia (po angielsku): ' + desc }], max_tokens: 500 });
-    }
+    ['llama-4-scout', () => runAI(env, '@cf/meta/llama-4-scout-17b-16e-instruct', chat)],
+    ['mistral-small-3.1', () => runAI(env, '@cf/mistralai/mistral-small-3.1-24b-instruct', chat)],
+    ['llama-3.2-vision', () => runAI(env, '@cf/meta/llama-3.2-11b-vision-instruct', chat)],
+    ['llama-3.2-vision (image)', () => runAI(env, '@cf/meta/llama-3.2-11b-vision-instruct', { messages: [{ role: 'user', content: prompt }], image: Array.from(u8), max_tokens: 600 })]
   ];
-  let last = null;
-  for (const t of tries) {
-    try { const r = parseAI(await t(), st.categories); if (r && r.title) return r; last = new Error('Model nie zwrócił opisu.'); }
-    catch (e) { last = e; }
+  const errs = [];
+  for (const [name, t] of tries) {
+    try { const r = parseAI(await t(), st.categories); if (r && r.title) return r; errs.push(name + ': brak opisu w odpowiedzi'); }
+    catch (e) { errs.push(name + ': ' + String(e && e.message || e).slice(0, 120)); }
   }
-  throw last || new Error('Nie udało się wygenerować opisu.');
+  throw new Error(errs.join(' | '));
 }
 
 // ---------- router ----------
@@ -242,7 +246,7 @@ export default {
           const ct = request.headers.get('content-type') || 'image/jpeg';
           const buf = await request.arrayBuffer();
           try { return json({ ok: true, ...(await describe(env, buf, ct)) }); }
-          catch (e) { return err('AI nie opisało zdjęcia: ' + String(e && e.message || e).slice(0, 200), 502); }
+          catch (e) { return err('AI nie opisało zdjęcia. Szczegóły: ' + String(e && e.message || e).slice(0, 600), 502); }
         }
         if (p === '/api/admin/product' && M === 'POST') {
           const b = await request.json();
