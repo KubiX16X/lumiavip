@@ -1,0 +1,409 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Lumia VIP – oryginalne ubrania, perfumy i biżuteria</title>
+<meta name="description" content="Lumia VIP: oryginalne ubrania, perfumy, biżuteria i dodatki. Zamówienie przez Telegram, wysyłka do paczkomatu albo kurierem.">
+<meta name="theme-color" content="#0c0c0d">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230c0c0d'/%3E%3Cpath d='M20 16v32h24' fill='none' stroke='%23e7c77a' stroke-width='6'/%3E%3Ccircle cx='44' cy='20' r='5' fill='%23e7c77a'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0c0c0d;--s1:#141416;--s2:#1b1b1e;--ln:#2a2a2f;--tx:#f3f1ec;--mu:#a3a19b;--ac:#e7c77a;--ac2:#f5dfa6;--ok:#7fd49b;--bad:#ff8b7a;--r:16px;--hf:'Unbounded',system-ui,sans-serif;--bh:env(safe-area-inset-bottom,0px)}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--tx);font:500 15px/1.5 Manrope,system-ui,sans-serif;-webkit-font-smoothing:antialiased;padding-bottom:calc(70px + var(--bh))}
+a{color:inherit}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:2px solid var(--ac);outline-offset:2px}
+img{display:block;max-width:100%}
+.wrap{width:min(1240px,100% - 32px);margin:0 auto}
+/* nagłówek */
+header{position:sticky;top:0;z-index:20;background:rgba(12,12,13,.86);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-bottom:1px solid var(--ln)}
+.hd{display:flex;align-items:center;gap:16px;height:64px}
+.logo{display:flex;align-items:center;gap:10px;text-decoration:none;flex:none}
+.logo i{width:30px;height:30px;border-radius:9px;background:var(--ac);display:grid;place-items:center;color:#151006;font:700 15px var(--hf);font-style:normal}
+.logo b{font:700 17px var(--hf);letter-spacing:.04em}
+.logo b span{color:var(--ac)}
+.hs{flex:1;max-width:460px;margin-left:auto;position:relative}
+.hs input{width:100%;height:42px;border-radius:12px;border:1px solid var(--ln);background:var(--s1);padding:0 14px 0 40px}
+.hs svg{position:absolute;left:13px;top:12px;width:18px;height:18px;color:var(--mu)}
+.hi{display:flex;gap:6px}
+.ib{position:relative;width:42px;height:42px;border-radius:12px;border:1px solid var(--ln);background:var(--s1);display:grid;place-items:center}
+.ib svg{width:20px;height:20px}
+.ib .n{position:absolute;top:-6px;right:-6px;min-width:20px;height:20px;padding:0 5px;border-radius:10px;background:var(--ac);color:#151006;font-size:11.5px;font-weight:800;display:grid;place-items:center}
+.ib .n:empty{display:none}
+/* dolny pasek (telefon) */
+nav.bn{position:fixed;left:0;right:0;bottom:0;z-index:25;display:none;grid-template-columns:repeat(5,1fr);background:rgba(12,12,13,.94);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-top:1px solid var(--ln);padding-bottom:var(--bh)}
+nav.bn a{display:flex;flex-direction:column;align-items:center;gap:3px;padding:9px 0 8px;font-size:11px;font-weight:700;color:var(--mu);text-decoration:none;position:relative}
+nav.bn a.on{color:var(--ac)}
+nav.bn svg{width:22px;height:22px}
+nav.bn .n{position:absolute;top:4px;left:calc(50% + 6px);min-width:18px;height:18px;padding:0 4px;border-radius:9px;background:var(--ac);color:#151006;font-size:10.5px;font-weight:800;display:grid;place-items:center}
+nav.bn .n:empty{display:none}
+/* strona główna */
+.hero{padding:34px 0 10px}
+.hero h1{margin:0;font:600 clamp(28px,4.4vw,52px)/1.05 var(--hf);letter-spacing:-.01em;max-width:860px}
+.hero p{margin:12px 0 0;color:var(--mu);max-width:560px;font-size:16px}
+.bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin:22px 0 16px}
+.chips{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;padding-bottom:2px}
+.chips::-webkit-scrollbar{display:none}
+.chip{flex:none;height:38px;padding:0 16px;border-radius:99px;border:1px solid var(--ln);background:var(--s1);font-size:13.5px;font-weight:700}
+.chip.on{background:var(--ac);border-color:var(--ac);color:#151006}
+.sel{height:38px;border-radius:10px;border:1px solid var(--ln);background:var(--s1);padding:0 12px}
+.cnt{color:var(--mu);font-size:13px;margin:-6px 0 12px}
+.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:18px}
+.card{position:relative;display:flex;flex-direction:column;gap:9px;text-decoration:none}
+.card .ph{position:relative;aspect-ratio:4/5;border-radius:var(--r);overflow:hidden;background:var(--s2)}
+.card .ph img{width:100%;height:100%;object-fit:cover;transition:transform .5s}
+.card:hover .ph img{transform:scale(1.03)}
+.card .ph.out img{filter:grayscale(1) brightness(.6)}
+.bdg{position:absolute;left:10px;top:10px;background:var(--tx);color:#151006;font-size:11px;font-weight:800;padding:4px 9px;border-radius:7px;letter-spacing:.03em}
+.bdg.sale{background:var(--ac)}
+.fav{position:absolute;right:10px;top:10px;width:36px;height:36px;border-radius:50%;border:0;background:rgba(12,12,13,.65);display:grid;place-items:center;color:var(--tx);z-index:2}
+.fav svg{width:18px;height:18px}
+.fav.on{color:var(--ac)}
+.fav.on svg{fill:currentColor}
+.card small{color:var(--mu);font-size:12px;font-weight:700;letter-spacing:.04em;text-transform:uppercase}
+.card h3{margin:0;font-size:14.5px;font-weight:700;line-height:1.35}
+.pr{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}
+.pr b{font-size:16px;font-weight:800}
+.pr s{color:var(--mu);font-size:13px}
+.st{font-size:12px;font-weight:700}
+.st.last{color:var(--ac)}.st.out{color:var(--bad)}
+.empty{padding:70px 0;text-align:center;color:var(--mu)}
+.empty b{display:block;color:var(--tx);font:600 22px var(--hf);margin-bottom:8px}
+.skel{aspect-ratio:4/5;border-radius:var(--r);background:linear-gradient(90deg,var(--s1),var(--s2),var(--s1));background-size:200% 100%;animation:sk 1.4s linear infinite}
+@keyframes sk{to{background-position:-200% 0}}
+/* produkt */
+.back{display:inline-flex;gap:8px;align-items:center;margin:18px 0 10px;color:var(--mu);text-decoration:none;font-weight:700;font-size:14px}
+.pd{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:40px;align-items:start}
+.gal{position:sticky;top:84px}
+.gm{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;border-radius:var(--r);scrollbar-width:none;background:var(--s2)}
+.gm::-webkit-scrollbar{display:none}
+.gm img{flex:none;width:100%;aspect-ratio:4/5;object-fit:cover;scroll-snap-align:start}
+.gt{display:flex;gap:8px;margin-top:10px;overflow-x:auto}
+.gt button{flex:none;width:68px;height:84px;border-radius:10px;overflow:hidden;border:2px solid transparent;padding:0;background:var(--s2)}
+.gt button.on{border-color:var(--ac)}
+.gt img{width:100%;height:100%;object-fit:cover}
+.dots{display:none;justify-content:center;gap:6px;margin-top:10px}
+.dots i{width:6px;height:6px;border-radius:50%;background:var(--ln)}
+.dots i.on{background:var(--ac)}
+.pi small{color:var(--mu);font-weight:800;letter-spacing:.06em;text-transform:uppercase;font-size:12.5px}
+.pi h1{margin:6px 0 12px;font:600 clamp(24px,2.6vw,34px)/1.15 var(--hf)}
+.pi .pr b{font-size:26px}
+.pi .pr s{font-size:16px}
+.lbl{display:block;font-size:13px;font-weight:800;margin:22px 0 8px;color:var(--mu)}
+.vars{display:flex;flex-wrap:wrap;gap:8px}
+.vars button{min-width:52px;height:44px;padding:0 14px;border-radius:10px;border:1px solid var(--ln);background:var(--s1);font-weight:700}
+.vars button.on{border-color:var(--ac);background:rgba(231,199,122,.12);color:var(--ac2)}
+.vars.err button{border-color:var(--bad)}
+.qty{display:inline-flex;align-items:center;border:1px solid var(--ln);border-radius:12px;background:var(--s1)}
+.qty button{width:42px;height:44px;border:0;background:none;font-size:20px}
+.qty span{min-width:30px;text-align:center;font-weight:800}
+.buy{display:flex;gap:10px;margin-top:22px;align-items:center;flex-wrap:wrap}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:9px;height:50px;padding:0 22px;border-radius:14px;border:1px solid var(--ac);background:var(--ac);color:#151006;font-weight:800;font-size:15px;text-decoration:none;transition:.2s}
+.btn:hover{background:var(--ac2)}
+.btn svg{width:20px;height:20px}
+.btn.ghost{background:transparent;color:var(--tx);border-color:var(--ln)}
+.btn.ghost:hover{border-color:var(--mu);background:var(--s1)}
+.btn.wide{width:100%}
+.btn[disabled]{opacity:.45;cursor:not-allowed}
+.small{height:40px;padding:0 14px;font-size:13.5px;border-radius:11px}
+.desc{margin-top:26px;padding-top:20px;border-top:1px solid var(--ln);color:#d9d6cf;white-space:pre-line}
+.facts{display:grid;gap:10px;margin-top:20px}
+.fact{display:flex;gap:12px;align-items:flex-start;padding:13px 14px;border:1px solid var(--ln);border-radius:12px;background:var(--s1);font-size:14px}
+.fact svg{width:20px;height:20px;flex:none;color:var(--ac);margin-top:1px}
+.fact b{display:block}
+.fact span{color:var(--mu);font-size:13px}
+/* szuflady */
+.ov{position:fixed;inset:0;z-index:40;background:rgba(0,0,0,.6);opacity:0;pointer-events:none;transition:opacity .3s}
+.ov.on{opacity:1;pointer-events:auto}
+.dr{position:fixed;top:0;right:0;bottom:0;z-index:41;width:min(460px,100%);background:var(--s1);border-left:1px solid var(--ln);display:flex;flex-direction:column;transform:translateX(102%);transition:transform .35s cubic-bezier(.7,0,.2,1)}
+.dr.on{transform:none}
+.dh{display:flex;align-items:center;justify-content:space-between;padding:18px 20px;border-bottom:1px solid var(--ln)}
+.dh h2{margin:0;font:600 19px var(--hf)}
+.x{width:40px;height:40px;border-radius:50%;border:1px solid var(--ln);background:var(--s2);font-size:20px;line-height:1}
+.db{flex:1;overflow:auto;padding:16px 20px}
+.df{padding:16px 20px calc(16px + var(--bh));border-top:1px solid var(--ln);background:var(--s1)}
+.ci{display:grid;grid-template-columns:72px 1fr auto;gap:12px;padding:12px 0;border-bottom:1px solid var(--ln);align-items:center}
+.ci img{width:72px;height:90px;object-fit:cover;border-radius:10px;background:var(--s2)}
+.ci b{display:block;font-size:14px;line-height:1.3}
+.ci small{color:var(--mu);font-size:12.5px}
+.ci .qty{margin-top:8px}
+.ci .qty button{width:34px;height:34px;font-size:17px}
+.ci .rm{background:none;border:0;color:var(--mu);font-size:12.5px;text-decoration:underline;padding:4px 0;margin-top:4px}
+.ci .lp{font-weight:800;white-space:nowrap;align-self:start}
+.prog{margin:4px 0 14px;font-size:13px;color:var(--mu)}
+.prog i{display:block;height:5px;border-radius:3px;background:var(--s2);margin-top:7px;overflow:hidden}
+.prog i em{display:block;height:100%;background:var(--ac);border-radius:3px;transition:width .4s}
+.code{display:flex;gap:8px;margin:12px 0}
+.code input{flex:1;height:44px;border-radius:11px;border:1px solid var(--ln);background:var(--bg);padding:0 12px;text-transform:uppercase}
+.msg{font-size:12.5px;margin-top:-4px;min-height:16px}
+.msg.ok{color:var(--ok)}.msg.bad{color:var(--bad)}
+.sum{display:grid;gap:6px;font-size:14px;margin-bottom:14px}
+.sum div{display:flex;justify-content:space-between;gap:10px}
+.sum span:first-child{color:var(--mu)}
+.sum .t{font-size:19px;font-weight:800;padding-top:8px;border-top:1px solid var(--ln);margin-top:4px}
+.sum .t span:first-child{color:var(--tx)}
+.save{color:var(--ok)}
+/* formularz */
+.f{display:block;margin-bottom:12px}
+.f>span{display:block;font-size:12.5px;font-weight:800;color:var(--mu);margin-bottom:6px}
+.in{width:100%;height:46px;border-radius:11px;border:1px solid var(--ln);background:var(--bg);padding:0 13px}
+textarea.in{height:auto;padding:10px 13px;min-height:70px;resize:vertical}
+.in.err{border-color:var(--bad)}
+.opt{display:flex;gap:12px;align-items:center;padding:13px 14px;border:1px solid var(--ln);border-radius:12px;background:var(--bg);margin-bottom:8px;cursor:pointer}
+.opt.on{border-color:var(--ac);background:rgba(231,199,122,.07)}
+.opt input{accent-color:var(--ac);width:18px;height:18px;flex:none}
+.opt div{flex:1}
+.opt b{display:block;font-size:14.5px}
+.opt small{color:var(--mu);font-size:12.5px}
+.opt em{font-style:normal;font-weight:800;white-space:nowrap}
+.sec{font:600 15px var(--hf);margin:20px 0 10px}
+.sec:first-child{margin-top:4px}
+.chk{display:flex;gap:10px;align-items:flex-start;font-size:13.5px;color:#d9d6cf;margin:12px 0}
+.chk input{accent-color:var(--ac);width:18px;height:18px;margin-top:2px;flex:none}
+.hint{font-size:12.5px;color:var(--mu)}
+.ok-box{text-align:center;padding:10px 0}
+.ok-box .nr{display:inline-block;margin:10px 0 6px;padding:8px 16px;border-radius:11px;background:var(--s2);font:700 20px var(--hf);letter-spacing:.06em;color:var(--ac)}
+.ok-box h3{margin:10px 0 4px;font:600 22px var(--hf)}
+.tg{white-space:pre-wrap;text-align:left;background:var(--bg);border:1px solid var(--ln);border-radius:12px;padding:12px;font-size:12.5px;color:#d9d6cf;max-height:220px;overflow:auto;margin:14px 0}
+/* śledzenie i info */
+.page{max-width:640px;margin:26px auto}
+.page h1{font:600 28px var(--hf);margin:0 0 8px}
+.page p{color:#d9d6cf}
+.box{border:1px solid var(--ln);border-radius:var(--r);background:var(--s1);padding:20px;margin-top:16px}
+.steps{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:18px 0 8px}
+.steps div{text-align:center;font-size:12px;font-weight:700;color:var(--mu)}
+.steps div i{display:block;height:5px;border-radius:3px;background:var(--s2);margin-bottom:7px}
+.steps div.on{color:var(--tx)}.steps div.on i{background:var(--ac)}
+.cancel{color:var(--bad);font-weight:800}
+footer{border-top:1px solid var(--ln);margin-top:60px;padding:26px 0 30px;color:var(--mu);font-size:13px}
+footer .wrap{display:flex;flex-wrap:wrap;gap:12px 22px;justify-content:space-between}
+footer a{color:var(--mu)}
+#toast{position:fixed;left:50%;bottom:calc(86px + var(--bh));transform:translate(-50%,20px);background:var(--tx);color:#151006;padding:11px 18px;border-radius:12px;font-weight:800;font-size:14px;z-index:60;opacity:0;pointer-events:none;transition:.3s;max-width:92vw;text-align:center}
+#toast.on{opacity:1;transform:translate(-50%,0)}
+@media (max-width:1000px){.grid{grid-template-columns:repeat(3,1fr)}}
+@media (max-width:760px){
+ nav.bn{display:grid}
+ .hs,.hi .dsk{display:none}
+ .hd{height:58px}
+ .hi{margin-left:auto}
+ .grid{grid-template-columns:repeat(2,1fr);gap:12px}
+ .hero{padding:22px 0 4px}
+ .pd{grid-template-columns:1fr;gap:18px}
+ .gal{position:static;margin:0 -16px}
+ .gm{border-radius:0}
+ .gt{display:none}.dots{display:flex}
+ .buy .btn.add{flex:1}
+ .card h3{font-size:13.5px}
+ .fav{width:32px;height:32px}
+ #toast{bottom:auto;top:calc(12px + env(safe-area-inset-top,0px));transform:translate(-50%,-20px)}
+ #toast.on{transform:translate(-50%,0)}
+}
+@media (min-width:761px){body{padding-bottom:0}#toast{bottom:28px}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<header><div class="wrap hd">
+ <a class="logo" href="#/" aria-label="Lumia VIP, strona główna"><i>L</i><b id="brandName">LUMIA <span>VIP</span></b></a>
+ <label class="hs"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input id="q" type="search" placeholder="Szukaj produktu albo marki" aria-label="Szukaj"></label>
+ <div class="hi">
+  <a class="ib dsk" href="#/sledz" aria-label="Śledź zamówienie"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7l9-4 9 4v10l-9 4-9-4z"/><path d="M3 7l9 4 9-4M12 11v10"/></svg></a>
+  <a class="ib dsk" href="#/ulubione" aria-label="Ulubione"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/></svg><span class="n" data-fn></span></a>
+  <button class="ib" data-cart aria-label="Koszyk"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 8h14l-1 12H6z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/></svg><span class="n" data-cn></span></button>
+ </div>
+</div></header>
+
+<main id="app" class="wrap"></main>
+
+<footer><div class="wrap"><span id="fName">© Lumia VIP</span><span><a href="#/info">Dostawa, płatność i zwroty</a> &nbsp; <a href="#/sledz">Śledź zamówienie</a></span></div></footer>
+
+<nav class="bn" aria-label="Menu">
+ <a href="#/" data-nav="home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M4 11l8-7 8 7v9h-5v-6H9v6H4z"/></svg>Sklep</a>
+ <a href="#/szukaj" data-nav="szukaj"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>Szukaj</a>
+ <a href="#/ulubione" data-nav="ulubione"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/></svg>Ulubione<span class="n" data-fn></span></a>
+ <a href="#/koszyk" data-nav="koszyk" data-cart><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 8h14l-1 12H6z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/></svg>Koszyk<span class="n" data-cn></span></a>
+ <a href="#/sledz" data-nav="sledz"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7l9-4 9 4v10l-9 4-9-4z"/><path d="M3 7l9 4 9-4M12 11v10"/></svg>Śledź</a>
+</nav>
+
+<div class="ov" id="ov"></div>
+<aside class="dr" id="cart" aria-label="Koszyk" aria-hidden="true">
+ <div class="dh"><h2 id="cartT">Koszyk</h2><button class="x" data-close aria-label="Zamknij">×</button></div>
+ <div class="db" id="cartB"></div>
+ <div class="df" id="cartF"></div>
+</aside>
+<div id="toast" role="status"></div>
+
+<script>
+(()=>{
+const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const zl=n=>{n=Math.round((+n||0)*100)/100;return (n%1?n.toFixed(2).replace('.',','):String(n)).replace(/\B(?=(\d{3})+(?!\d))/g,' ')+' zł'};
+const IMG=id=>'/api/img/'+encodeURIComponent(id);
+const ls={get(k,d){try{const v=JSON.parse(localStorage.getItem(k));return v==null?d:v}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+let P=[],S={},loaded=false,loadErr='';
+let cart=ls.get('lv-cart',[]),favs=ls.get('lv-fav',[]),code=ls.get('lv-code','');
+let cat='Wszystkie',sort='new',query='';
+let tt;function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('on'),2600)}
+const api=async(u,o={})=>{const r=await fetch(u,{...o,headers:{'content-type':'application/json',...(o.headers||{})}});let j={};try{j=await r.json()}catch(e){}if(!r.ok||j.ok===false)throw new Error(j.msg||'Błąd połączenia. Spróbuj ponownie.');return j};
+const byId=id=>P.find(p=>p.id===id);
+const HEART='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/></svg>';
+const TG='<svg viewBox="0 0 24 24" fill="currentColor"><path d="M21.4 3.6 2.9 10.7c-1.3.5-1.2 1.2-.2 1.5l4.7 1.5 1.8 5.6c.2.6.4.8.9.8.4 0 .6-.2.8-.4l2.3-2.2 4.7 3.5c.9.5 1.5.2 1.7-.8l3.1-14.5c.3-1.3-.5-1.9-1.3-1.6zM9 13.4l8.8-5.6c.4-.3.8-.1.5.2l-7.3 6.6-.3 3.3z"/></svg>';
+function badges(){const n=cart.reduce((a,c)=>a+c.qty,0);$$('[data-cn]').forEach(e=>e.textContent=n||'');$$('[data-fn]').forEach(e=>e.textContent=favs.length||'')}
+function saveCart(){cart=cart.filter(c=>byId(c.id));ls.set('lv-cart',cart);badges()}
+function stockTxt(p){return p.stock==='out'?'<span class="st out">Wyprzedane</span>':p.stock==='last'?'<span class="st last">Ostatnia sztuka</span>':''}
+function card(p){const f=favs.includes(p.id),sale=p.oldPrice>p.price;
+ return`<a class="card" href="#/p/${p.id}"><div class="ph ${p.stock==='out'?'out':''}"><img src="${IMG(p.images[0])}" alt="${esc(p.title)}" loading="lazy">${p.badge?`<span class="bdg">${esc(p.badge)}</span>`:sale?`<span class="bdg sale">−${Math.round((1-p.price/p.oldPrice)*100)}%</span>`:''}<button class="fav ${f?'on':''}" data-fav="${p.id}" aria-label="${f?'Usuń z ulubionych':'Dodaj do ulubionych'}">${HEART}</button></div>${p.brand?`<small>${esc(p.brand)}</small>`:''}<h3>${esc(p.title)}</h3><div class="pr"><b>${zl(p.price)}</b>${sale?`<s>${zl(p.oldPrice)}</s>`:''}</div>${stockTxt(p)}</a>`}
+function list(){let L=P.slice();if(cat!=='Wszystkie')L=L.filter(p=>p.category===cat);
+ if(query){const q=query.toLowerCase();L=L.filter(p=>(p.title+' '+p.brand+' '+p.category+' '+p.description).toLowerCase().includes(q))}
+ if(sort==='lo')L.sort((a,b)=>a.price-b.price);else if(sort==='hi')L.sort((a,b)=>b.price-a.price);else L.sort((a,b)=>(b.created||0)-(a.created||0));
+ L.sort((a,b)=>(a.stock==='out')-(b.stock==='out'));return L}
+function gridHtml(L){if(!loaded)return`<div class="grid">${'<div class="skel"></div>'.repeat(8)}</div>`;
+ if(loadErr)return`<div class="empty"><b>Nie udało się wczytać sklepu</b>${esc(loadErr)}</div>`;
+ if(!L.length)return`<div class="empty"><b>${P.length?'Nic nie znaleźliśmy':'Wkrótce pierwsze produkty'}</b>${P.length?'Zmień kategorię albo wpisz inną nazwę.':'Zajrzyj do nas niedługo.'}</div>`;
+ return`<div class="grid">${L.map(card).join('')}</div>`}
+function home(focus){const cats=['Wszystkie',...(S.categories||[])];const L=list();
+ $('#app').innerHTML=`${focus?'':`<section class="hero"><h1>${esc(S.tagline||'Oryginalne ubrania, perfumy i biżuteria')}</h1><p>Zamówienie składasz w koszyku, a potwierdzamy je na Telegramie. Wysyłka do paczkomatu albo kurierem${S.freeFrom>0?`, od ${zl(S.freeFrom)} za darmo`:''}.</p></section>`}
+ ${focus?'<div style="margin-top:18px"><input class="in" id="q2" type="search" placeholder="Szukaj produktu albo marki" aria-label="Szukaj" value="'+esc(query)+'"></div>':''}
+ <div class="bar"><div class="chips">${cats.map(c=>`<button class="chip ${c===cat?'on':''}" data-cat="${esc(c)}">${esc(c)}</button>`).join('')}</div><select class="sel" id="sort" aria-label="Sortowanie"><option value="new">Najnowsze</option><option value="lo">Cena: od najniższej</option><option value="hi">Cena: od najwyższej</option></select></div>
+ ${loaded&&P.length?`<p class="cnt">${L.length} ${L.length===1?'produkt':L.length%10>=2&&L.length%10<=4&&(L.length%100<10||L.length%100>=20)?'produkty':'produktów'}</p>`:''}
+ <div id="grid">${gridHtml(L)}</div>`;
+ $('#sort').value=sort;$('#sort').onchange=e=>{sort=e.target.value;$('#grid').innerHTML=gridHtml(list())};
+ $$('[data-cat]').forEach(b=>b.onclick=()=>{cat=b.dataset.cat;$$('[data-cat]').forEach(x=>x.classList.toggle('on',x===b));$('#grid').innerHTML=gridHtml(list())});
+ const q2=$('#q2');if(q2){q2.oninput=()=>{query=q2.value.trim();$('#q').value=q2.value;$('#grid').innerHTML=gridHtml(list())};setTimeout(()=>q2.focus(),50)}
+}
+function favPage(){const L=P.filter(p=>favs.includes(p.id));$('#app').innerHTML=`<div class="page" style="max-width:none"><h1>Ulubione</h1></div>${loaded&&!L.length?'<div class="empty"><b>Nie masz jeszcze ulubionych</b>Kliknij serduszko przy produkcie, żeby go tu zapisać.</div>':gridHtml(L)}`}
+let pv=null,pq=1,pimg=0;
+function product(id){const p=byId(id);if(!loaded){$('#app').innerHTML=gridHtml([]);return}
+ if(!p){$('#app').innerHTML='<div class="empty"><b>Tego produktu już nie ma</b><a href="#/">Wróć do sklepu</a></div>';return}
+ pv=p.variants&&p.variants.length===1?p.variants[0]:null;pq=1;pimg=0;const f=favs.includes(p.id),sale=p.oldPrice>p.price,out=p.stock==='out';
+ $('#app').innerHTML=`<a class="back" href="#/">‹ Wróć do sklepu</a><div class="pd"><div class="gal"><div class="gm" id="gm">${p.images.map((i,n)=>`<img src="${IMG(i)}" alt="${esc(p.title)}, zdjęcie ${n+1}" ${n?'loading="lazy"':''}>`).join('')}</div>${p.images.length>1?`<div class="gt">${p.images.map((i,n)=>`<button data-gi="${n}" class="${n?'':'on'}" aria-label="Zdjęcie ${n+1}"><img src="${IMG(i)}" alt=""></button>`).join('')}</div><div class="dots">${p.images.map((i,n)=>`<i class="${n?'':'on'}"></i>`).join('')}</div>`:''}</div>
+ <div class="pi">${p.brand?`<small>${esc(p.brand)}</small>`:''}<h1>${esc(p.title)}</h1><div class="pr"><b>${zl(p.price)}</b>${sale?`<s>${zl(p.oldPrice)}</s>`:''}</div>${stockTxt(p)}
+ ${p.variants&&p.variants.length?`<span class="lbl">${esc(p.variantLabel||'Rozmiar')}</span><div class="vars" id="vars">${p.variants.map(v=>`<button data-v="${esc(v)}" class="${v===pv?'on':''}">${esc(v)}</button>`).join('')}</div>`:''}
+ <span class="lbl">Ilość</span><div class="qty"><button data-q="-1" aria-label="Mniej">−</button><span id="pq">1</span><button data-q="1" aria-label="Więcej">+</button></div>
+ <div class="buy"><button class="btn add" id="add" ${out?'disabled':''}>${out?'Wyprzedane':'Dodaj do koszyka'}</button><button class="btn ghost" id="pfav" aria-label="Ulubione">${HEART.replace('<svg','<svg style="'+(f?'fill:currentColor;color:var(--ac)':'')+'"')}</button><button class="btn ghost" id="share" aria-label="Udostępnij"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.6 13.5 6.8 4M15.4 6.5l-6.8 4"/></svg></button></div>
+ ${p.description?`<div class="desc">${esc(p.description)}</div>`:''}
+ <div class="facts"><div class="fact"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7l9-4 9 4v10l-9 4-9-4z"/><path d="M3 7l9 4 9-4"/></svg><div><b>Dostawa</b><span>${(S.shipping||[]).map(s=>esc(s.name)+' '+zl(s.price)).join(', ')}${S.freeFrom>0?`. Od ${zl(S.freeFrom)} za darmo.`:''}</span></div></div>
+ <div class="fact"><svg viewBox="0 0 24 24" fill="currentColor">${TG.replace(/^<svg[^>]*>|<\/svg>$/g,'')}</svg><div><b>Zamówienie przez Telegram</b><span>Po kliknięciu „Zamów” otworzy się czat z gotową wiadomością. ${S.payCod?'Płatność BLIK albo za pobraniem.':'Płatność BLIK na telefon.'}</span></div></div>
+ <div class="fact"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg><div><b>14 dni na zwrot</b><span><a href="#/info">Zasady zwrotów</a></span></div></div></div>
+ </div></div>`;
+ const gm=$('#gm');
+ $$('[data-gi]').forEach(b=>b.onclick=()=>{gm.scrollTo({left:gm.clientWidth*+b.dataset.gi,behavior:'smooth'})});
+ gm.addEventListener('scroll',()=>{const i=Math.round(gm.scrollLeft/gm.clientWidth);if(i!==pimg){pimg=i;$$('[data-gi]').forEach((b,n)=>b.classList.toggle('on',n===i));$$('.dots i').forEach((d,n)=>d.classList.toggle('on',n===i))}},{passive:true});
+ $$('[data-v]').forEach(b=>b.onclick=()=>{pv=b.dataset.v;$$('[data-v]').forEach(x=>x.classList.toggle('on',x===b));$('#vars').classList.remove('err')});
+ $$('[data-q]').forEach(b=>b.onclick=()=>{pq=Math.max(1,Math.min(20,pq+ +b.dataset.q));$('#pq').textContent=pq});
+ $('#add').onclick=()=>{if(p.variants&&p.variants.length&&!pv){$('#vars').classList.add('err');toast('Wybierz: '+(p.variantLabel||'rozmiar').toLowerCase());return}
+  const ex=cart.find(c=>c.id===p.id&&c.variant===(pv||''));if(ex)ex.qty=Math.min(20,ex.qty+pq);else cart.push({id:p.id,variant:pv||'',qty:pq});saveCart();openCart()};
+ $('#pfav').onclick=()=>{toggleFav(p.id);product(id)};
+ $('#share').onclick=async()=>{const u=location.href;try{if(navigator.share){await navigator.share({title:p.title,url:u});return}}catch(e){return}try{await navigator.clipboard.writeText(u);toast('Link skopiowany')}catch(e){toast(u)}};
+ document.title=p.title+' – '+(S.name||'Lumia VIP');
+}
+function toggleFav(id){favs=favs.includes(id)?favs.filter(x=>x!==id):[id,...favs];ls.set('lv-fav',favs);badges()}
+// ---------- koszyk ----------
+let step='cart',Q=null,CK=ls.get('lv-ck',{ship:'',pay:'blik',name:'',phone:'',locker:'',address:'',tg:'',note:''}),qT;
+function subLocal(){return cart.reduce((a,c)=>{const p=byId(c.id);return a+(p?p.price*c.qty:0)},0)}
+async function quote(){try{Q=await api('/api/quote',{method:'POST',body:JSON.stringify(payload())})}catch(e){Q=null}renderFoot()}
+function payload(){return{items:cart.map(c=>({id:c.id,variant:c.variant,qty:c.qty})),code,shipping:CK.ship||(S.shipping&&S.shipping[0]&&S.shipping[0].id),pay:CK.pay,name:CK.name,phone:CK.phone,locker:CK.locker,address:CK.address,tg:CK.tg,note:CK.note}}
+function openCart(){step='cart';renderCart();$('#cart').classList.add('on');$('#cart').setAttribute('aria-hidden','false');$('#ov').classList.add('on');document.body.style.overflow='hidden';quote()}
+function closeCart(){$('#cart').classList.remove('on');$('#cart').setAttribute('aria-hidden','true');$('#ov').classList.remove('on');document.body.style.overflow='';if(location.hash==='#/koszyk')history.replaceState(null,'','#/');setNav()}
+function renderCart(){const b=$('#cartB');$('#cartT').textContent=step==='cart'?'Koszyk':step==='form'?'Dane do zamówienia':'Zamówienie przyjęte';
+ if(step==='cart'){
+  if(!cart.length){b.innerHTML='<div class="empty" style="padding:50px 0"><b>Koszyk jest pusty</b>Dodaj coś, co Ci się podoba.</div>';$('#cartF').innerHTML='<button class="btn wide ghost" data-close>Wróć do sklepu</button>';bindClose();return}
+  b.innerHTML=cart.map((c,i)=>{const p=byId(c.id);if(!p)return'';return`<div class="ci"><img src="${IMG(p.images[0])}" alt=""><div><b>${esc(p.title)}</b><small>${c.variant?esc((p.variantLabel||'Rozmiar')+': '+c.variant)+', ':''}${zl(p.price)} / szt.</small><br><div class="qty"><button data-cq="${i}" data-d="-1" aria-label="Mniej">−</button><span>${c.qty}</span><button data-cq="${i}" data-d="1" aria-label="Więcej">+</button></div><br><button class="rm" data-rm="${i}">Usuń</button></div><div class="lp">${zl(p.price*c.qty)}</div></div>`}).join('')+`<a class="back" href="#/" data-close style="margin-top:14px">‹ Dodaj coś jeszcze</a>`;
+  $$('[data-cq]',b).forEach(x=>x.onclick=()=>{const c=cart[+x.dataset.cq];c.qty=Math.max(1,Math.min(20,c.qty+ +x.dataset.d));saveCart();renderCart();clearTimeout(qT);qT=setTimeout(quote,250)});
+  $$('[data-rm]',b).forEach(x=>x.onclick=()=>{cart.splice(+x.dataset.rm,1);saveCart();renderCart();quote()});
+ }
+ if(step==='form'){const sh=S.shipping||[];if(!CK.ship||!sh.some(s=>s.id===CK.ship))CK.ship=sh[0]&&sh[0].id;if(CK.pay==='cod'&&!S.payCod)CK.pay='blik';
+  const cur=sh.find(s=>s.id===CK.ship)||{};
+  b.innerHTML=`<div class="sec">Dostawa</div>${sh.map(s=>`<label class="opt ${s.id===CK.ship?'on':''}"><input type="radio" name="ship" value="${esc(s.id)}" ${s.id===CK.ship?'checked':''}><div><b>${esc(s.name)}</b></div><em>${zl(s.price)}</em></label>`).join('')}
+  ${cur.needs==='locker'?`<label class="f"><span>Kod paczkomatu</span><input class="in" data-k="locker" value="${esc(CK.locker)}" placeholder="np. JGO23M" autocomplete="off" style="text-transform:uppercase"></label><p class="hint" style="margin:-4px 0 10px"><a href="https://inpost.pl/znajdz-paczkomat" target="_blank" rel="noopener">Znajdź paczkomat na mapie InPost</a></p>`:`<label class="f"><span>Adres dostawy</span><textarea class="in" data-k="address" rows="2" placeholder="Ulica i numer, kod pocztowy, miasto" autocomplete="street-address">${esc(CK.address)}</textarea></label>`}
+  <div class="sec">Twoje dane</div>
+  <label class="f"><span>Imię i nazwisko</span><input class="in" data-k="name" value="${esc(CK.name)}" autocomplete="name"></label>
+  <label class="f"><span>Telefon</span><input class="in" data-k="phone" value="${esc(CK.phone)}" type="tel" inputmode="tel" autocomplete="tel"></label>
+  <label class="f"><span>Nick na Telegramie (opcjonalnie)</span><input class="in" data-k="tg" value="${esc(CK.tg)}" placeholder="@twojnick" autocomplete="off"></label>
+  <label class="f"><span>Uwagi (opcjonalnie)</span><textarea class="in" data-k="note" rows="2">${esc(CK.note)}</textarea></label>
+  <div class="sec">Płatność</div>
+  ${S.payBlik!==false?`<label class="opt ${CK.pay==='blik'?'on':''}"><input type="radio" name="pay" value="blik" ${CK.pay==='blik'?'checked':''}><div><b>BLIK na telefon</b><small>${esc(S.blikInfo||'')}</small></div></label>`:''}
+  ${S.payCod?`<label class="opt ${CK.pay==='cod'?'on':''}"><input type="radio" name="pay" value="cod" ${CK.pay==='cod'?'checked':''}><div><b>Za pobraniem</b><small>Płacisz przy odbiorze paczki</small></div>${S.codFee>0?`<em>+${zl(S.codFee)}</em>`:''}</label>`:''}
+  <label class="chk"><input type="checkbox" id="terms"> <span>Akceptuję <a href="#/info" target="_blank">zasady dostawy i zwrotów</a>. Zamówienie potwierdzimy na Telegramie.</span></label>`;
+  $$('input[name=ship]',b).forEach(r=>r.onchange=()=>{CK.ship=r.value;ls.set('lv-ck',CK);renderCart();quote()});
+  $$('input[name=pay]',b).forEach(r=>r.onchange=()=>{CK.pay=r.value;ls.set('lv-ck',CK);renderCart();quote()});
+  $$('[data-k]',b).forEach(i=>i.oninput=()=>{CK[i.dataset.k]=i.value;i.classList.remove('err');ls.set('lv-ck',CK)});
+ }
+ if(step==='done'){const d=DONE;const link=d.telegram?'https://t.me/'+d.telegram+'?text='+encodeURIComponent(d.text):'';
+  b.innerHTML=`<div class="ok-box"><h3>Dziękujemy!</h3><p class="hint" style="margin:0">Numer zamówienia</p><div class="nr">${esc(d.nr)}</div><p class="hint">${link?'Ostatni krok: kliknij „Wyślij na Telegramie”. Otworzy się czat z gotową wiadomością, wystarczy ją wysłać.':'Skopiuj wiadomość i wyślij ją nam na Telegramie.'}</p></div><div class="tg" id="tgText">${esc(d.text)}</div><p class="hint">Status sprawdzisz w zakładce Śledź: numer zamówienia i 3 ostatnie cyfry telefonu.</p>`;
+  $('#cartF').innerHTML=`${link?`<a class="btn wide" href="${esc(link)}" target="_blank" rel="noopener" id="openTg">${TG}Wyślij na Telegramie</a>`:''}<button class="btn wide ghost" id="copyTg" style="margin-top:8px">Skopiuj wiadomość</button>`;
+  $('#copyTg').onclick=async()=>{try{await navigator.clipboard.writeText(d.text);toast('Wiadomość skopiowana')}catch(e){const r=document.createRange();r.selectNodeContents($('#tgText'));const s=getSelection();s.removeAllRanges();s.addRange(r);toast('Zaznaczone, skopiuj ręcznie')}};
+  return}
+ renderFoot();
+}
+function renderFoot(){const f=$('#cartF');if(step==='done'||!cart.length)return;
+ const sub=Q?Q.sub:subLocal(),left=S.freeFrom>0?Math.max(0,S.freeFrom-(Q?Q.sub-Q.disc:sub)):0;
+ const rows=`<div class="sum"><div><span>Produkty</span><span>${zl(sub)}</span></div>${Q&&Q.disc?`<div class="save"><span>Rabat ${esc(Q.code)}</span><span>−${zl(Q.disc)}</span></div>`:''}<div><span>Dostawa</span><span>${Q?(Q.shipCost?zl(Q.shipCost):'gratis'):'–'}</span></div>${Q&&Q.codFee?`<div><span>Pobranie</span><span>${zl(Q.codFee)}</span></div>`:''}<div class="t"><span>Razem</span><span>${Q?zl(Q.total):zl(sub)}</span></div></div>`;
+ if(step==='cart'){
+  f.innerHTML=`${S.freeFrom>0?`<div class="prog">${left>0?`Brakuje ${zl(left)} do darmowej dostawy`:'Masz darmową dostawę'}<i><em style="width:${Math.min(100,(1-left/S.freeFrom)*100)}%"></em></i></div>`:''}
+  <div class="code"><input id="code" placeholder="Kod rabatowy" value="${esc(code)}" aria-label="Kod rabatowy"><button class="btn ghost small" id="useCode">Użyj</button></div><div class="msg ${Q&&code?(Q.code?'ok':'bad'):''}" id="codeMsg">${Q&&code?(Q.code?'Kod '+esc(Q.code)+' działa':'Ten kod nie działa'):''}</div>
+  ${rows}<button class="btn wide" id="toForm">Przejdź do zamówienia</button>`;
+  $('#useCode').onclick=()=>{code=$('#code').value.trim().toUpperCase();ls.set('lv-code',code);quote()};
+  $('#code').onkeydown=e=>{if(e.key==='Enter')$('#useCode').click()};
+  $('#toForm').onclick=()=>{step='form';renderCart();$('#cartB').scrollTop=0;quote()};
+ }else{
+  f.innerHTML=`${rows}<button class="btn wide" id="order">${TG}Zamów na Telegramie</button><button class="btn wide ghost small" id="toCart" style="margin-top:8px">Wróć do koszyka</button>`;
+  $('#toCart').onclick=()=>{step='cart';renderCart()};
+  $('#order').onclick=order;
+ }
+}
+let DONE=null;
+async function order(){const b=$('#cartB');let bad=null;const need=(k,ok)=>{const i=$(`[data-k="${k}"]`,b);if(i&&!ok){i.classList.add('err');bad=bad||i}};
+ const cur=(S.shipping||[]).find(s=>s.id===CK.ship)||{};
+ if(cur.needs==='locker')need('locker',CK.locker.trim().length>=4);else need('address',CK.address.trim().length>=8);
+ need('name',CK.name.trim().length>=3);need('phone',CK.phone.replace(/\D/g,'').length>=9);
+ if(bad){bad.focus();toast('Uzupełnij zaznaczone pola');return}
+ if(!$('#terms').checked){toast('Zaznacz akceptację zasad');return}
+ const btn=$('#order');btn.disabled=true;btn.textContent='Wysyłamy zamówienie…';
+ try{const r=await api('/api/order',{method:'POST',body:JSON.stringify(payload())});DONE=r;
+  const hist=ls.get('lv-orders',[]);hist.unshift({nr:r.nr,tel:CK.phone.replace(/\D/g,'').slice(-3),at:Date.now()});ls.set('lv-orders',hist.slice(0,10));
+  cart=[];code='';ls.set('lv-code','');saveCart();step='done';renderCart();
+  setTimeout(()=>{const o=$('#openTg');o&&o.focus()},100);
+ }catch(e){toast(e.message);btn.disabled=false;btn.innerHTML=TG+'Zamów na Telegramie'}}
+function bindClose(){$$('[data-close]').forEach(x=>x.onclick=e=>{if(x.tagName==='A'){closeCart();return}e.preventDefault();closeCart()})}
+// ---------- śledzenie ----------
+const STS=[['nowe','Przyjęte'],['oplacone','Opłacone'],['wyslane','Wysłane'],['dostarczone','Dostarczone']];
+function track(nr){const hist=ls.get('lv-orders',[]);const h=hist.find(x=>x.nr===nr);
+ $('#app').innerHTML=`<div class="page"><h1>Śledź zamówienie</h1><p>Wpisz numer zamówienia z wiadomości i 3 ostatnie cyfry telefonu.</p><form class="box" id="tf"><label class="f"><span>Numer zamówienia</span><input class="in" id="tn" value="${esc(nr||'')}" placeholder="LV…" style="text-transform:uppercase" autocomplete="off"></label><label class="f"><span>3 ostatnie cyfry telefonu</span><input class="in" id="tp" inputmode="numeric" maxlength="3" value="${esc(h?h.tel:'')}"></label><button class="btn wide">Sprawdź status</button></form><div id="tr"></div>${hist.length?`<p class="hint" style="margin-top:18px">Twoje zamówienia z tego urządzenia: ${hist.map(x=>`<a href="#/sledz/${esc(x.nr)}">${esc(x.nr)}</a>`).join(', ')}</p>`:''}</div>`;
+ $('#tf').onsubmit=async e=>{e.preventDefault();const tr=$('#tr');tr.innerHTML='<p class="hint">Sprawdzamy…</p>';
+  try{const r=await api('/api/track?nr='+encodeURIComponent($('#tn').value.trim())+'&tel='+encodeURIComponent($('#tp').value.trim()));const o=r.order;const k=STS.findIndex(s=>s[0]===o.status);
+   tr.innerHTML=`<div class="box"><b style="font:600 18px var(--hf)">${esc(o.nr)}</b><p class="hint" style="margin:4px 0 0">${new Date(o.at).toLocaleString('pl-PL',{day:'numeric',month:'long',hour:'2-digit',minute:'2-digit'})}, ${zl(o.total)}</p>${o.status==='anulowane'?'<p class="cancel">Zamówienie anulowane</p>':`<div class="steps">${STS.map((s,i)=>`<div class="${i<=k?'on':''}"><i></i>${s[1]}</div>`).join('')}</div>`}${o.tracking?`<p>Numer przesyłki: <b>${esc(o.tracking)}</b><br><a href="https://inpost.pl/sledzenie-przesylek?number=${encodeURIComponent(o.tracking)}" target="_blank" rel="noopener">Sprawdź przesyłkę w InPost</a></p>`:''}<p class="hint" style="margin-bottom:0">${o.items.map(i=>esc(i.title)+(i.variant?' ('+esc(i.variant)+')':'')+' × '+i.qty).join('<br>')}</p></div>`}
+  catch(e){tr.innerHTML=`<div class="box"><span style="color:var(--bad)">${esc(e.message)}</span></div>`}};
+ if(nr&&h)$('#tf').requestSubmit();
+}
+function info(){$('#app').innerHTML=`<div class="page"><h1>Dostawa, płatność i zwroty</h1>${S.about?`<div class="box"><b>O sklepie</b><p style="white-space:pre-line">${esc(S.about)}</p></div>`:''}
+ <div class="box"><b>Dostawa</b><p>${(S.shipping||[]).map(s=>esc(s.name)+': '+zl(s.price)).join('<br>')}${S.freeFrom>0?`<br>Od ${zl(S.freeFrom)} dostawa gratis.`:''}</p></div>
+ <div class="box"><b>Płatność</b><p>${S.payBlik!==false?'BLIK na telefon. '+esc(S.blikInfo||''):''}${S.payCod?`<br>Za pobraniem${S.codFee>0?' (dopłata '+zl(S.codFee)+')':''}.`:''}</p></div>
+ <div class="box"><b>Zwroty</b><p style="white-space:pre-line">${esc(S.returns||'')}</p></div>
+ <div class="box"><b>Kontakt</b><p>${S.telegram?`Telegram: <a href="https://t.me/${esc(S.telegram)}" target="_blank" rel="noopener">@${esc(S.telegram)}</a>`:''}${S.contact?'<br>'+esc(S.contact):''}</p></div></div>`}
+// ---------- nawigacja ----------
+function setNav(){const h=location.hash||'#/';const k=h.startsWith('#/ulubione')?'ulubione':h.startsWith('#/sledz')?'sledz':h.startsWith('#/szukaj')?'szukaj':$('#cart').classList.contains('on')?'koszyk':'home';$$('[data-nav]').forEach(a=>a.classList.toggle('on',a.dataset.nav===k))}
+function route(){const h=decodeURIComponent(location.hash||'#/');document.title=(S.name||'Lumia VIP')+' – oryginalne ubrania, perfumy i biżuteria';
+ if(h==='#/koszyk'){if(!$('#cart').classList.contains('on'))openCart();setNav();return}
+ if($('#cart').classList.contains('on'))closeCart();
+ if(h.startsWith('#/p/'))product(h.slice(4));else if(h.startsWith('#/ulubione'))favPage();else if(h.startsWith('#/sledz'))track(h.slice(8).replace(/^\//,''));else if(h.startsWith('#/info'))info();else if(h.startsWith('#/szukaj'))home(true);else home(false);
+ setNav();if(!h.startsWith('#/p/'))window.scrollTo(0,0);else window.scrollTo(0,0)}
+addEventListener('hashchange',route);
+document.addEventListener('click',e=>{const f=e.target.closest('[data-fav]');if(f){e.preventDefault();e.stopPropagation();toggleFav(f.dataset.fav);f.classList.toggle('on');toast(favs.includes(f.dataset.fav)?'Dodano do ulubionych':'Usunięto z ulubionych');if(location.hash.startsWith('#/ulubione'))favPage();return}
+ const c=e.target.closest('[data-cart]');if(c){e.preventDefault();openCart();setNav();return}});
+$('#ov').onclick=closeCart;$('#cart .x').onclick=closeCart;
+addEventListener('keydown',e=>{if(e.key==='Escape'&&$('#cart').classList.contains('on'))closeCart()});
+$('#q').addEventListener('input',e=>{query=e.target.value.trim();if(!(location.hash===''||location.hash==='#/'||location.hash.startsWith('#/szukaj')))location.hash='#/';else $('#grid')&&($('#grid').innerHTML=gridHtml(list()))});
+async function load(){try{const r=await api('/api/shop');P=r.products||[];S=r.settings||{}}catch(e){loadErr=e.message}loaded=true;
+ const n=(S.name||'Lumia VIP').trim(),parts=n.split(' ');$('#brandName').innerHTML=parts.length>1?esc(parts.slice(0,-1).join(' ').toUpperCase())+' <span>'+esc(parts.slice(-1)[0].toUpperCase())+'</span>':esc(n.toUpperCase());$('.logo i').textContent=n[0].toUpperCase();$('#fName').textContent='© '+new Date().getFullYear()+' '+n;
+ saveCart();route()}
+badges();route();load();
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,52 @@
+LUMIA VIP: jak uruchomić sklep na pages.dev (około 15 minut, za darmo)
+
+W folderze są 3 rzeczy: _worker.js (serwer sklepu), index.html (sklep) i folder admin (panel).
+Nic w nich nie zmieniasz. Ustawienia, produkty i zamówienia robisz w panelu.
+
+1. GITHUB
+   - Załóż konto na github.com (jeśli nie masz).
+   - Kliknij „New repository”, nazwa: lumia-vip, zaznacz Private, kliknij „Create repository”.
+   - Kliknij link „uploading an existing file” i przeciągnij do okna CAŁĄ zawartość tego folderu
+     (_worker.js, index.html, folder admin, ten plik). Na dole kliknij „Commit changes”.
+
+2. CLOUDFLARE PAGES
+   - Załóż konto na cloudflare.com i zaloguj się.
+   - Z menu po lewej: Workers & Pages, potem Create, zakładka Pages, „Connect to Git”.
+   - Połącz konto GitHub i wybierz repozytorium lumia-vip.
+   - Framework preset: None. Build command: zostaw puste. Build output directory: zostaw puste.
+   - Kliknij „Save and Deploy”. Sklep dostanie adres w stylu lumia-vip.pages.dev.
+
+3. BAZA NA PRODUKTY I ZAMÓWIENIA (KV)
+   - Z menu po lewej: Storage & Databases, potem KV, „Create” (albo „Create instance”), nazwa: lumia-db.
+
+4. POWIĄZANIA (najważniejszy krok)
+   - Wejdź w projekt lumia-vip, zakładka Settings, sekcja Bindings, „Add”:
+       a) KV namespace: Variable name = DB, wybierz lumia-db
+       b) Workers AI:   Variable name = AI
+   - W tej samej zakładce Settings, sekcja Variables and Secrets, „Add”:
+       Type: Secret, Variable name = ADMIN_PASSWORD, Value = Twoje hasło do panelu (długie, nie to samo co do maila).
+
+5. PONOWNE WDROŻENIE
+   - Zakładka Deployments, przy ostatnim wdrożeniu „…”, potem „Retry deployment”.
+     Bez tego powiązania z kroku 4 nie zadziałają.
+
+6. PIERWSZE URUCHOMIENIE
+   - Otwórz https://TWOJ-ADRES.pages.dev/admin i zaloguj się hasłem z kroku 4.
+   - Ustawienia: wpisz swój nick na Telegramie (tu przychodzą zamówienia), sprawdź ceny dostawy, zapisz.
+   - Produkty: „Dodaj produkt”, wgraj zdjęcia. AI samo wpisze nazwę, markę, kategorię i opis.
+     Sprawdź je, wpisz cenę i zapisz.
+
+JAK DZIAŁA ZAMÓWIENIE
+   Klient dodaje produkty do koszyka, wpisuje paczkomat albo adres, imię i telefon, wybiera płatność
+   i klika „Zamów na Telegramie”. Zamówienie zapisuje się w panelu (zakładka Zamówienia), a klient
+   dostaje przycisk „Wyślij na Telegramie”, który otwiera czat z Tobą z gotową wiadomością.
+   W panelu zmieniasz status (Opłacone, Wysłane...) i wpisujesz numer przesyłki. Klient widzi to
+   w zakładce „Śledź” po numerze zamówienia i 3 ostatnich cyfrach telefonu.
+
+ZMIANY W SKLEPIE
+   Jeśli dostaniesz nową wersję plików, wgraj je do repozytorium lumia-vip na GitHubie
+   (Add file, Upload files). Cloudflare sam podmieni sklep po minucie. Produkty i zamówienia zostają.
+
+LIMITY DARMOWEGO PLANU (z dużym zapasem dla małego sklepu)
+   Około 1000 zapisów dziennie (zamówienie, zapis produktu, zdjęcie) i 100 000 odczytów dziennie.
+   AI do opisów: kilkaset opisów dziennie.
