@@ -6,9 +6,9 @@
 
 const DEFAULT_SETTINGS = {
   name: 'Lumia VIP',
-  tagline: 'Oryginalne ubrania, perfumy i biżuteria',
+  tagline: 'Ubrania, perfumy i akcesoria',
   telegram: '',
-  categories: ['Ubrania', 'Perfumy', 'Biżuteria', 'Dodatki'],
+  categories: ['Ubrania', 'Perfumy', 'Akcesoria'],
   shipping: [
     { id: 'inpost', name: 'Paczkomat InPost', price: 16.99, needs: 'locker' },
     { id: 'kurier', name: 'Kurier', price: 19.99, needs: 'address' }
@@ -18,7 +18,7 @@ const DEFAULT_SETTINGS = {
   payCod: true,
   codFee: 5,
   blikInfo: 'Po potwierdzeniu zamówienia na Telegramie podamy numer telefonu do przelewu BLIK.',
-  about: 'Lumia VIP to sklep z oryginalnymi ubraniami, perfumami i biżuterią. Każdy produkt sprawdzamy przed wysyłką.',
+  about: 'Lumia VIP to sklep z ubraniami, perfumami i akcesoriami. Każdy produkt sprawdzamy przed wysyłką.',
   returns: 'Masz 14 dni na odstąpienie od umowy bez podawania przyczyny. Napisz do nas na Telegramie, podaj numer zamówienia, a prześlemy adres do zwrotu. Pieniądze oddajemy w ciągu 14 dni od otrzymania zwrotu.',
   contact: ''
 };
@@ -112,7 +112,7 @@ function telegramText(o, st, url) {
 }
 
 // ---------- opis produktu ze zdjęcia (Workers AI) ----------
-const PROMPT = `Jesteś copywriterem sklepu internetowego z oryginalnymi ubraniami, perfumami, biżuterią i dodatkami.
+const PROMPT = `Jesteś copywriterem sklepu internetowego z ubraniami, perfumami i akcesoriami.
 Na zdjęciu jest jeden produkt do sprzedaży. Napisz po polsku:
 - "tytul": krótka nazwa produktu do sklepu (maks. 60 znaków), z marką, jeśli marka jest wyraźnie widoczna na zdjęciu,
 - "marka": marka widoczna na produkcie albo pusty tekst, jeśli jej nie widać (nie zgaduj),
